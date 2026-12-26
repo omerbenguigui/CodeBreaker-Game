@@ -1,5 +1,11 @@
 # Code Breaker release history
 
+## 2.2
+
+- Added optional online accounts with case-insensitive usernames and cross-device solo saves, history and personal records.
+- Kept local play available offline. Local saves remain separate from online profiles.
+- Updated the welcome screen and menu. Use S to switch, 5 to sign out and E to exit.
+
 ## 2.1
 
 - Added a solo round summary with time, hint penalties, personal records and Challenge streak.

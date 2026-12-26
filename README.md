@@ -1,4 +1,4 @@
-# Code Breaker 2.1
+# Code Breaker 2.2
 
 **C11 · MSVC · GCC · GitHub Actions** &nbsp; [![Build and tests](https://github.com/omerbenguigui/CodeBreaker-Game/actions/workflows/test.yml/badge.svg)](https://github.com/omerbenguigui/CodeBreaker-Game/actions/workflows/test.yml)
 
@@ -67,7 +67,7 @@ Solo games offer **i** to reveal one more leading digit, up to all but the last 
 ## Profiles and progress
 
 - **S** switches users. **5** signs out. **E** exits.
-- Online play requires a configured [account service](server/README.md). In an unconfigured build only Local Player is available. Once configured, choose **2 Create Account** on the opening screen, then **1 Log In** on another device using the same service. Use a unique password. Existing local saves stay separate.
+- Choose **2 Create Account** on the account screen. Pick a unique username and a game-only password (8–72 bytes). On another computer, choose **1 Log In** and then **2 Resume**. Names ignore letter case. Local saves stay separate. Signing in again ends the previous session. Password recovery is unavailable. See [account service details](server/README.md).
 - Online solo progress, history, personal bests and streaks follow your account. The leaderboard and display settings stay on each computer.
 - **D** toggles color and animation. The choices persist in display.cfg for all players in this folder. Environment overrides take precedence.
 - Solo summaries include the solution, guesses, time, hint penalty, personal best and applicable Challenge streak.

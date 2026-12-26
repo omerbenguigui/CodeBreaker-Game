@@ -17,7 +17,7 @@ const server = createServer(async (req, res) => {
     const {op,handle,proof,payload} = JSON.parse(body)
     const result = await db.query('select public.cb_account($1,$2,$3,$4) as r',
                                   [op,handle,proof,payload])
-    res.end(result.rows[0].r)
+    res.end(JSON.stringify(result.rows[0].r))
 })
 await new Promise(resolve => server.listen(0,'127.0.0.1',resolve))
 const root = mkdtempSync(tmpdir()+'/cb-cloud-')
