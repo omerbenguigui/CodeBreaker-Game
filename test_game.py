@@ -18,7 +18,7 @@ class GameTests(unittest.TestCase):
         self.scores = self.root / "highscores.txt"
 
     def play(self, actions):
-        return subprocess.run([GAME], input="Ada Lovelace\n" + actions, text=True,
+        return subprocess.run([GAME], input="\nAda Lovelace\n" + actions, text=True,
                               cwd=self.root, stdout=subprocess.PIPE,
                               check=True, timeout=5).stdout
 
@@ -85,7 +85,7 @@ class GameTests(unittest.TestCase):
         for level, secret in enumerate(("902", "7380", "98760", "908172"), 1):
             with subprocess.Popen([GAME], cwd=self.root, text=True, stdin=subprocess.PIPE,
                                   stdout=subprocess.PIPE) as proc:
-                proc.stdin.write(f"Ada\n9\n{level}\n")
+                proc.stdin.write(f"\nAda\n9\n{level}\n")
                 proc.stdin.flush()
                 for turn in range(1, 50):
                     line = proc.stdout.readline()
@@ -112,7 +112,7 @@ class GameTests(unittest.TestCase):
     def test_profiles_and_hints(self):
         self.save.write_text(OLD)
         self.play("2\ni\nq\n")
-        other = subprocess.run([GAME], cwd=self.root, input="Bob\n2\n1\n1\nq\n",
+        other = subprocess.run([GAME], cwd=self.root, input="\nBob\n2\n1\n1\nq\n",
                                text=True, capture_output=True, check=True, timeout=5)
         self.assertIn("No saved game", other.stdout)
         out = self.play("2\n012\nn\n0\n5")
@@ -162,20 +162,31 @@ class GameTests(unittest.TestCase):
         self.assertIn("Code cracked", out)
 
 
+    def test_welcome_and_menu(self):
+        out = self.play("p\nd\n3\nH\n5\n")
+        self.assertLess(out.index("WELCOME TO CODE BREAKER"), out.index("Press ENTER"))
+        self.assertLess(out.index("Press ENTER"), out.index("Player name"))
+        keys = [out.index(f"[{key}]") for key in "0123456789DHS"]
+        self.assertEqual(keys, sorted(keys))
+        self.assertIn("[S]  Switch User", out)
+        self.assertIn("Choose 0-9, D, H or S.", out)
+        self.assertIn("DISPLAY", out)
+        self.assertIn("PLAYER  /  Ada Lovelace", out)
+
     def test_switch_and_cancel(self):
         self.save.write_text(OLD)
-        out = self.play("2\nq\np\nBob\n2\np\n\np\nAda Lovelace\n2\n012\nn\n5")
+        out = self.play("2\nq\nS\nBob\n2\ns\n\ns\nAda Lovelace\n2\n012\nn\n5")
         self.assertIn("No saved game found.", out)
         self.assertEqual(out.count("CODE BREAKER   /   Bob"), 3)
         self.assertIn("NEW RECORD!", out)
         self.assertFalse(list(self.root.glob("*.sav*")))
 
     def test_display_preferences(self):
-        self.play("s\n1\n2\n3\n5")
-        out = self.play("s\n3\n5")
+        self.play("D\n1\n2\n3\n5")
+        out = self.play("D\n3\n5")
         self.assertEqual(out.count("[off]"), 2)
         (self.root / "display.cfg").write_text("1 99")
-        self.assertEqual(self.play("s\n3\n5").count("[on]"), 2)
+        self.assertEqual(self.play("D\n3\n5").count("[on]"), 2)
 
     def test_restore_backup(self):
         self.save.write_text(OLD)

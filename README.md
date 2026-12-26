@@ -18,7 +18,7 @@ Watch a two-player round solved in two guesses. [Full-size video · 35 seconds](
 2. Enter a player name. Choose `8` for two players and `1` for Easy.
 3. Have a friend enter three different digits, then take the keyboard and try your first guess.
 
-[Main menu](docs/menu.svg) · [Expert round](docs/demo.svg) · [Solved example](docs/expert.svg)
+[Welcome](docs/welcome.svg) · [Main menu](docs/menu.svg) · [Expert round](docs/demo.svg) · [Solved example](docs/expert.svg)
 
 ## Game rules
 
@@ -51,7 +51,7 @@ cc -std=c11 -Wall -Wextra -Wpedantic -O2 Source.c game.c storage.c console.c -o 
 
 ## Playing
 
-Enter a name (1–49 bytes, internal spaces allowed). Use the same spelling and capitalization next time. Set the NO_COLOR environment variable to disable colors. Set NO_ANIMATION=1 for instant output.
+Press Enter on the welcome screen, then enter a name (1–49 bytes, internal spaces allowed). Use the same spelling and capitalization next time. Set the NO_COLOR environment variable to disable colors. Set NO_ANIMATION=1 for instant output.
 
 | Key | Mode | How it works |
 | --- | --- | --- |
@@ -66,12 +66,12 @@ Solo games offer **i** to reveal one more leading digit, up to all but the last 
 
 ## Profiles and progress
 
-- **p** switches players. Press Enter without a name to cancel.
-- **s** toggles color and animation. The choices persist in display.cfg for all players in this folder. Environment overrides take precedence.
+- **S** switches players. Press Enter without a name to cancel.
+- **D** toggles color and animation. The choices persist in display.cfg for all players in this folder. Environment overrides take precedence.
 - Solo summaries include the solution, guesses, time, hint penalty, personal best and applicable Challenge streak.
 
 - **2** resumes your solo slot. Starting a new solo game asks before replacing it. Pausing or replacing a game does not record a loss.
-- **h** in the main menu lists all recorded solo results from oldest to newest. Older entries without time or solution show dashes. During a round **h** still shows recent guesses.
+- **H** in the main menu lists all recorded solo results from oldest to newest. Older entries without time or solution show dashes. During a round **h** still shows recent guesses.
 - **0** tracks your current and longest Challenge win streak across all levels. A Challenge loss resets the current streak. Classic, pauses, replaced saves and unranked rounds leave it unchanged.
 - **0** shows wins, losses, average guesses per win, best scores per difficulty and achievements for a first win, a hint-free win, winning a challenge and solving Hard or Expert.
 - **3** shows the five lowest scores per level, with earlier entries first on ties. **4** clears the shared leaderboard after confirmation. Personal records remain.

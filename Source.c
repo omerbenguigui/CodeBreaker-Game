@@ -2,6 +2,7 @@
 #define _CRT_SECURE_NO_WARNINGS
 #include <windows.h>
 #endif
+#include <ctype.h>
 #include <errno.h>
 #include <limits.h>
 #include <stdio.h>
@@ -26,16 +27,65 @@ static int menu(const char *options, char max) {
     char line[LINE];
     puts(options);
     while (prompt("Choose > ", line)) {
-        if (max == '9') {
-            if (!strcmp(line, "h")) return 10;
-            if (!strcmp(line, "p")) return 11;
-            if (!strcmp(line, "s")) return 12;
-        }
-        if (line[0] >= (max == '9' ? '0' : '1') && line[0] <= max && !line[1])
+        if (line[0] >= '1' && line[0] <= max && !line[1])
             return line[0] - '0';
-        printf("Choose a listed option up to %c.\n", max);
+        printf("Choose an option from 1 to %c.\n", max);
     }
-    return max == '9' ? 5 : 0;
+    return 0;
+}
+
+static int welcome(void) {
+    char line[LINE];
+    tone(CYAN);
+    puts("\n  +------------------------------------------+"
+         "\n  |                  .----.                  |"
+         "\n  |                 /      \\                 |"
+         "\n  |                _|______|_                |"
+         "\n  |               |    ()    |               |"
+         "\n  |               |____||____|               |"
+         "\n  |                                          |");
+    tone(GOLD);
+    animate("  |         WELCOME TO CODE BREAKER          |");
+    tone(CYAN);
+    puts("  |                                          |"
+         "\n  +------------------------------------------+\n");
+    tone(GREEN);
+    puts("          Press ENTER to start playing");
+    tone(NORMAL);
+    while (prompt("  > ", line)) {
+        if (!line[0]) return 1;
+        puts("  Press ENTER without typing anything.");
+    }
+    return 0;
+}
+
+static int mainMenu(const char *name) {
+    static const char *const labels[] = {
+        "My Profile", "Classic", "Resume", "High Scores", "Reset Scores",
+        "Exit", "Rules", "Challenge (10 guesses)", "Two Players", "Computer Guesses",
+        "Display Settings", "History", "Switch User"
+    };
+    static const char keys[] = "0123456789DHS";
+    tone(CYAN);
+    printf("\n  CODE BREAKER   /   %s\n", name);
+    puts("  ------------------------------------------");
+    for (int i = 0; keys[i]; ++i) {
+        if (i == 10) puts("  ------------------------------------------");
+        tone(i < 10 ? CYAN : GOLD);
+        printf("   [%c]  ", keys[i]);
+        tone(NORMAL);
+        puts(labels[i]);
+    }
+    puts("  ------------------------------------------");
+    char line[LINE];
+    while (prompt("Choose > ", line)) {
+        if (*line && !line[1]) {
+            const char *key = strchr(keys, toupper((unsigned char)*line));
+            if (key) return *key;
+        }
+        puts("  Choose 0-9, D, H or S.");
+    }
+    return '5';
 }
 
 static int confirm(const char *label) {
@@ -280,43 +330,26 @@ int main(void) {
     loadDisplay(&colors, &motion);
     configureDisplay(colors, motion);
     srand((unsigned)time(NULL));
-    tone(CYAN);
-    animate("+--------------------------------------+\n"
-         "|   [0] [1] [2]    C O D E             |\n"
-         "|                  B R E A K E R       |\n"
-         "+--------------------------------------+");
-    tone(NORMAL);
     char name[LINE];
-    if (!switchPlayer(name, 1)) return 0;
+    if (!welcome() || !switchPlayer(name, 1)) return 0;
     for (;;) {
-        tone(CYAN);
-        printf("\n  CODE BREAKER   /   %s\n", name);
-        puts("  -----------------------------------------------");
-        tone(NORMAL);
-        switch (menu("  PLAY                       PLAYER\n"
-                     "  1  Classic                 0  My profile\n"
-                     "  2  Resume                  h  Match history\n"
-                     "  7  Challenge (10 guesses)  p  Switch player\n"
-                     "  8  Two players             3  High scores\n"
-                     "  9  Computer guesses        4  Reset scores\n"
-                     "  -----------------------------------------------\n"
-                     "  6  Rules       s  Display settings      5  Exit", '9')) {
-        case 11: switchPlayer(name, 0); break;
-        case 12: settings(); break;
-        case 1: newGame(name, 0); break;
-        case 2: resume(name); break;
-        case 3: showScores(); break;
-        case 4:
+        switch (mainMenu(name)) {
+        case 'S': switchPlayer(name, 0); break;
+        case 'D': settings(); break;
+        case '1': newGame(name, 0); break;
+        case '2': resume(name); break;
+        case '3': showScores(); break;
+        case '4':
             if (confirm("Delete all leaderboard scores? Profiles stay. [y/N] ")) {
                 resetScores();
             }
             break;
-        case 6: rules(); break;
-        case 7: newGame(name, 10); break;
-        case 8: duel(name); break;
-        case 9: computer(); break;
-        case 10: profile(name, 1); break;
-        case 0: profile(name, 0); break;
+        case '6': rules(); break;
+        case '7': newGame(name, 10); break;
+        case '8': duel(name); break;
+        case '9': computer(); break;
+        case 'H': profile(name, 1); break;
+        case '0': profile(name, 0); break;
         default: puts("Goodbye!"); return 0;
         }
     }
