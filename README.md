@@ -1,12 +1,24 @@
 # Code Breaker 2.1
 
-[Release history](CHANGELOG.md) · [Architecture and solver complexity](docs/architecture.md)
+**C11 · MSVC · GCC · GitHub Actions** &nbsp; [![Build and tests](https://github.com/omerbenguigui/CodeBreaker-Game/actions/workflows/test.yml/badge.svg)](https://github.com/omerbenguigui/CodeBreaker-Game/actions/workflows/test.yml)
 
-A Bulls and Cows-style console game written in C. Guess a secret sequence of unique digits using feedback after each attempt.
+Crack a sequence of unique digits using clues about their positions. Play solo, challenge a friend or give the computer feedback as it tries to solve your code.
 
-![Expert Challenge terminal demo](docs/demo.svg)
+**[Download for Windows](https://github.com/omerbenguigui/CodeBreaker-Game/releases/latest)** · [Game rules](#game-rules) · [Build from source](#visual-studio-2022) · [Solver design](docs/architecture.md) · [Changelog](CHANGELOG.md)
 
-[Main menu](docs/menu.svg) · [Solved Expert round](docs/expert.svg)
+## Demo
+
+Watch a two-player round solved in two guesses. [Full-size video · 35 seconds](https://raw.githubusercontent.com/omerbenguigui/CodeBreaker-Game/main/docs/walkthrough.mp4) · [MP4 file](docs/walkthrough.mp4) · [Still preview](docs/walkthrough.png)
+
+[![Watch a two-player round solved in two guesses](docs/walkthrough.gif)](https://raw.githubusercontent.com/omerbenguigui/CodeBreaker-Game/main/docs/walkthrough.mp4)
+
+## Play your first round
+
+1. Download the unsigned Windows x64 EXE from **Releases** and run it in a writable folder.
+2. Enter a player name. Choose `8` for two players and `1` for Easy.
+3. Have a friend enter three different digits, then take the keyboard and try your first guess.
+
+[Main menu](docs/menu.svg) · [Expert round](docs/demo.svg) · [Solved example](docs/expert.svg)
 
 ## Game rules
 
@@ -75,8 +87,6 @@ Solo games offer **i** to reveal one more leading digit, up to all but the last 
 
 After building, run `python3 test_game.py -v` (Windows: `python test_game.py -v`). Set GAME to the executable path if it is in a Visual Studio output directory. Tests use temporary folders. GitHub Actions builds the Visual Studio project on Windows and runs Linux checks with address and undefined behavior sanitizers.
 
-[More projects](https://github.com/omerbenguigui)
-
 ## C tests and benchmark
 
 From the project directory on Linux or macOS run the following commands.
@@ -121,3 +131,7 @@ git push origin refs/tags/v2.2.0
 Only tags matching `vMAJOR.MINOR.PATCH` publish. The workflow tests the x64
 build and verifies checksums before creating a GitHub Release. Use a fresh
 version for each release. Existing releases are never overwritten.
+
+---
+
+[More projects by Omer Benguigui](https://github.com/omerbenguigui)
