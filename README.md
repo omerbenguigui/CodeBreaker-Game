@@ -100,3 +100,24 @@ The tests check the full code lists and play 32 evenly spaced solutions per leve
 | Medium | 5.50 | 5.28 |
 | Hard | 5.88 | 5.84 |
 | Expert | 6.62 | 6.28 |
+
+## Windows releases
+
+[Download the latest Windows build](https://github.com/omerbenguigui/CodeBreaker-Game/releases/latest).
+Run the unsigned EXE from a writable folder or extract the ZIP for the game and documentation.
+Compare the output of `Get-FileHash .\CodeBreaker-*-win64.exe` with `SHA256SUMS.txt`.
+
+Pull requests targeting main and pushes to main build and test a preview under
+**Actions → Windows release → Artifacts**. To publish, update the changelog,
+wait for the main checks to pass, then create and push a new tag on the tested
+commit. For example, replace the example version with the intended release.
+
+```sh
+git fetch origin main
+git tag -a v2.2.0 origin/main -m "Code Breaker 2.2.0"
+git push origin refs/tags/v2.2.0
+```
+
+Only tags matching `vMAJOR.MINOR.PATCH` publish. The workflow tests the x64
+build and verifies checksums before creating a GitHub Release. Use a fresh
+version for each release. Existing releases are never overwritten.

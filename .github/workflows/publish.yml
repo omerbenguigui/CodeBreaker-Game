@@ -1,28 +1,78 @@
-name: Publish Code Breaker 2.1.0
+name: Windows release
 on:
+  pull_request:
+    branches: [main]
   push:
-    branches: [publish-2-1-0]
+    branches: [main]
+    tags: ['v*.*.*']
+
 permissions:
-  contents: write
+  contents: read
+
 jobs:
-  publish:
+  package:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Build and test Windows release
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+      - name: Build, test and package x64
         shell: pwsh
         run: |
-          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
-          cmd /c "`"$vs\VC\Auxiliary\Build\vcvars64.bat`" && cl /std:c11 /W4 /O2 /MT /TC Source.c storage.c console.c game.c /Fe:CodeBreaker-2.1.0-win64.exe"
+          $version = 'preview'
+          if ($env:GITHUB_REF_TYPE -eq 'tag') {
+            if ($env:GITHUB_REF_NAME -cnotmatch '^v[0-9]+\.[0-9]+\.[0-9]+$') {
+              throw 'Expected a tag like v2.2.0'
+            }
+            $version = $env:GITHUB_REF_NAME.Substring(1)
+          }
+          $base = "CodeBreaker-$version-win64"
+          $env:GAME = "$base.exe"
+          cl /std:c11 /W4 /O2 /MT /TC Source.c storage.c console.c game.c "/Fe:$env:GAME"
           if ($LASTEXITCODE) { exit 1 }
-          $env:GAME = "CodeBreaker-2.1.0-win64.exe"
-          python test_game.py
+          cl /std:c11 /O2 /MT /TC tests\unit.c game.c /Fe:unit.exe
           if ($LASTEXITCODE) { exit 1 }
-          Compress-Archive -Path $env:GAME,README.md,CHANGELOG.md,docs -DestinationPath CodeBreaker-2.1.0-win64.zip
-          Get-FileHash CodeBreaker-2.1.0-win64.* | ForEach-Object { $_.Hash.ToLower() + "  " + (Split-Path $_.Path -Leaf) } | Set-Content SHA256SUMS.txt -Encoding ascii
-      - name: Publish tested files
+          .\unit.exe
+          if ($LASTEXITCODE) { exit 1 }
+          python test_game.py -v
+          if ($LASTEXITCODE) { exit 1 }
+          Compress-Archive -Path $env:GAME,README.md,CHANGELOG.md,docs -DestinationPath "$base.zip"
+          Get-FileHash -Path $env:GAME,"$base.zip" | ForEach-Object {
+            $_.Hash.ToLower() + "  " + (Split-Path $_.Path -Leaf)
+          } | Set-Content SHA256SUMS.txt -Encoding ascii
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-x64
+          if-no-files-found: error
+          path: |
+            CodeBreaker-*-win64.exe
+            CodeBreaker-*-win64.zip
+            SHA256SUMS.txt
+
+  publish:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-x64
+      - name: Verify checksums and publish the tagged version
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create v2.1.0 CodeBreaker-2.1.0-win64.exe CodeBreaker-2.1.0-win64.zip SHA256SUMS.txt --target 219f7352d52f2383ae6db50b99a1b70b5a0e13b7 --title "Code Breaker 2.1.0" --notes-file release-notes.md --latest
+          GH_REPO: ${{ github.repository }}
+        run: |
+          sha256sum --check SHA256SUMS.txt
+          version="${GITHUB_REF_NAME#v}"
+          base="CodeBreaker-$version-win64"
+          gh release create "$GITHUB_REF_NAME" "$base.exe" "$base.zip" SHA256SUMS.txt \
+            --verify-tag --title "Code Breaker $version" --generate-notes \
+            --notes "Download the unsigned Windows x64 executable or extract the ZIP with documentation. Run from a writable folder."
