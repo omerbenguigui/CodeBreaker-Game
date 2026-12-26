@@ -48,7 +48,7 @@ static int post(char *body) {
     DWORD bytes = (DWORD)strlen(body), status, size = sizeof status;
     DWORD policy = WINHTTP_OPTION_REDIRECT_POLICY_NEVER;
     int ok = request && WinHttpSetOption(request, WINHTTP_OPTION_REDIRECT_POLICY, &policy, sizeof policy)
-        && WinHttpSendRequest(request, L"Content-Type: application/json\r\nAccept: text/plain\r\napikey: " WIDE(CB_KEY),
+        && WinHttpSendRequest(request, L"Content-Type: application/json\r\nAccept: application/json\r\napikey: " WIDE(CB_KEY),
                               (DWORD)-1, body, bytes, bytes, 0)
         && WinHttpReceiveResponse(request,NULL)
         && WinHttpQueryHeaders(request,WINHTTP_QUERY_STATUS_CODE|WINHTTP_QUERY_FLAG_NUMBER,
@@ -78,7 +78,7 @@ static int post(char *body) {
     CURL *client = curl_easy_init();
     if (!client) return 0;
     struct curl_slist *headers = curl_slist_append(NULL,"Content-Type: application/json");
-    headers = curl_slist_append(headers,"Accept: text/plain");
+    headers = curl_slist_append(headers,"Accept: application/json");
     headers = curl_slist_append(headers,"apikey: " CB_KEY);
     curl_easy_setopt(client,CURLOPT_HTTPHEADER,headers);
 #ifdef CB_TEST_LOOPBACK
@@ -112,7 +112,13 @@ static int rpc(const char *op, const char *name, const char *proof, const char *
     clearSecret(body,capacity);
     free(body);
     reply[received] = 0;
-    return ok && received;
+    /* PostgREST encodes the scalar result as a JSON string. The protocol
+       alphabet contains only letters, digits and the two separators. */
+    if (!ok || received < 3 || reply[0] != '"' || reply[received-1] != '"') return 0;
+    received -= 2;
+    memmove(reply, reply+1, received);
+    reply[received] = 0;
+    return strspn(reply,"abcdefghijklmnopqrstuvwxyz0123456789:|")==received;
 }
 
 static const char digits[] = "0123456789abcdef";

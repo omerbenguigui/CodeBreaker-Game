@@ -15,7 +15,7 @@ jobs:
         run: |
           HOST=$(awk '/^#define CB_HOST / {print $3}' cloud_config.h | tr -d '"\r')
           KEY=$(awk '/^#define CB_KEY / {print $3}' cloud_config.h | tr -d '"\r')
-          curl -sS -w 'HTTP %{http_code}' "https://$HOST/rest/v1/rpc/cb_account" -H "apikey: $KEY" -H "Content-Type: application/json" -H "Accept: text/plain" -d '{"op":"login","handle":"test","proof":"","payload":""}'
+          curl -sS -w 'HTTP %{http_code}' "https://$HOST/rest/v1/rpc/cb_account" -H "apikey: $KEY" -H "Content-Type: application/json" -H "Accept: application/json" -d '{"op":"login","handle":"test","proof":"","payload":""}'
       - uses: ilammy/msvc-dev-cmd@v1
       - run: msbuild CodeBreaker.vcxproj /p:Platform=x64 /p:Configuration=Release /p:OutDir=./
       - run: python tests/live.py
