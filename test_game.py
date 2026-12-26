@@ -147,6 +147,7 @@ class GameTests(unittest.TestCase):
         out = self.play("2\n012345\nn\nh\n3\n5")
         self.assertIn("Challenge streak: 3  Best streak: 3", out)
         self.assertIn("Expert  | Challenge | Win", out)
+        self.assertIn("Five-digit master", out)
         self.assertIn("Expert personal best: 10", out)
         self.assertIn("1.   10  Ada Lovelace", out)
         with log.open("a") as file:

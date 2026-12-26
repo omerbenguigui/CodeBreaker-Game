@@ -289,8 +289,8 @@ static int readStats(const char *name, int history, Stats *stats) {
     if (clean) puts("  No hints needed");
     if (challenge) puts("  Under pressure");
     if (best[3]) puts("  Expert decoder");
-    return complete;
     if (best[2]) puts("  Five-digit master");
+    return complete;
 }
 
 void profile(const char *name, int history) {
