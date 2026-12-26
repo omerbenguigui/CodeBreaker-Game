@@ -1,0 +1,28 @@
+name: Publish Code Breaker 2.1.0
+on:
+  push:
+    branches: [publish-2-1-0]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build and test Windows release
+        shell: pwsh
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          cmd /c "`"$vs\VC\Auxiliary\Build\vcvars64.bat`" && cl /std:c11 /W4 /O2 /MT /TC Source.c storage.c console.c game.c /Fe:CodeBreaker-2.1.0-win64.exe"
+          if ($LASTEXITCODE) { exit 1 }
+          $env:GAME = "CodeBreaker-2.1.0-win64.exe"
+          python test_game.py
+          if ($LASTEXITCODE) { exit 1 }
+          Compress-Archive -Path $env:GAME,README.md,CHANGELOG.md,docs -DestinationPath CodeBreaker-2.1.0-win64.zip
+          Get-FileHash CodeBreaker-2.1.0-win64.* | ForEach-Object { $_.Hash.ToLower() + "  " + (Split-Path $_.Path -Leaf) } | Set-Content SHA256SUMS.txt -Encoding ascii
+      - name: Publish tested files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create v2.1.0 CodeBreaker-2.1.0-win64.exe CodeBreaker-2.1.0-win64.zip SHA256SUMS.txt --target 219f7352d52f2383ae6db50b99a1b70b5a0e13b7 --title "Code Breaker 2.1.0" --notes-file release-notes.md --latest
