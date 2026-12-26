@@ -2,21 +2,25 @@
 
 **C11 · MSVC · GCC · GitHub Actions** &nbsp; [![Build and tests](https://github.com/omerbenguigui/CodeBreaker-Game/actions/workflows/test.yml/badge.svg)](https://github.com/omerbenguigui/CodeBreaker-Game/actions/workflows/test.yml)
 
-Crack a sequence of unique digits using clues about their positions. Play solo, challenge a friend or give the computer feedback as it tries to solve your code.
+## About
 
-**[Download for Windows](https://github.com/omerbenguigui/CodeBreaker-Game/releases/latest)** · [Game rules](#game-rules) · [Build from source](#visual-studio-2022) · [Solver design](docs/architecture.md) · [Changelog](CHANGELOG.md)
+Code Breaker is a Bulls and Cows game written in C11. Crack a code in ten guesses, play a friend on the same keyboard or challenge the computer to solve your secret. Play offline or use a Supabase account to resume solo rounds on another computer.
 
-## Demo
+**[Play on Windows x64](https://github.com/omerbenguigui/CodeBreaker-Game/releases/download/v2.2.0/CodeBreaker-2.2.0-win64.exe)** · **[Visual Studio source ZIP](https://github.com/omerbenguigui/CodeBreaker-Game/archive/refs/heads/main.zip)** · [Release notes](docs/release-notes-2.2.0.md) · [Solver design](docs/architecture.md) · [Changelog](CHANGELOG.md)
 
-Watch a two-player round solved in two guesses. [Full-size video · 35 seconds](https://raw.githubusercontent.com/omerbenguigui/CodeBreaker-Game/main/docs/walkthrough.mp4) · [MP4 file](docs/walkthrough.mp4) · [Still preview](docs/walkthrough.png)
+## Gameplay
 
-[![Watch a two-player round solved in two guesses](docs/walkthrough.gif)](https://raw.githubusercontent.com/omerbenguigui/CodeBreaker-Game/main/docs/walkthrough.mp4)
+[![Preview of an Expert Challenge in Code Breaker](docs/walkthrough.gif)](https://raw.githubusercontent.com/omerbenguigui/CodeBreaker-Game/main/docs/walkthrough.mp4)
+
+**[Watch with sound · 1:30](https://raw.githubusercontent.com/omerbenguigui/CodeBreaker-Game/main/docs/walkthrough.mp4)** · [MP4 file](docs/walkthrough.mp4) · [Still preview](docs/walkthrough.png)
+
+Follow Nova through a saved Expert challenge at **0:17**, check the new personal record at **0:46**, then watch the computer narrow 5,040 possible codes to one at **0:59**. The video uses recorded terminal output with edited timing, explanatory captions and an original synthwave soundtrack. The game itself stays silent.
 
 ## Play your first round
 
-1. Download the unsigned Windows x64 EXE from **Releases** and run it in a writable folder.
-2. Enter a player name. Choose `8` for two players and `1` for Easy.
-3. Have a friend enter three different digits, then take the keyboard and try your first guess.
+1. Run the unsigned Windows executable from a writable folder or [build the game in Visual Studio](#visual-studio-2022).
+2. Press Enter. Choose **3 Local Player** and enter a name, or choose **2 Create Account** to enable cloud saves.
+3. Select **1 Classic**, then **1 Easy**. Try `012` and use the feedback to choose your next guess.
 
 [Welcome](docs/welcome.svg) · [Main menu](docs/menu.svg) · [Expert round](docs/demo.svg) · [Solved example](docs/expert.svg)
 
@@ -78,13 +82,14 @@ Solo games offer **i** to reveal one more leading digit, up to all but the last 
 - **0** shows wins, losses, average guesses per win, best scores per difficulty and achievements for a first win, a hint-free win, winning a challenge and solving Hard or Expert.
 - **3** shows the five lowest scores per level, with earlier entries first on ties. **4** clears the shared leaderboard after confirmation. Personal records remain.
 - The working directory contains plain-text files. Player names are hex-encoded in filenames for compatibility. Local files offer no authentication or secrecy. Use one game process at a time.
-- Each player has a `player_*.sav` slot and a `player_*.log` results file. Choose **2** after an interruption. The game checks pending writes and automatically tries the matching `.sav.bak` if the main save is missing or damaged. Keep both files together. A legacy `save_game.txt` moves to the first player who resumes it without a personal save. Historical `highscores.txt` entries remain on the leaderboard. Personal statistics start with the new version.
+- Each local player has a `player_*.sav` slot and a `player_*.log` results file. Choose **2** after an interruption. The game checks pending writes and automatically tries the matching `.sav.bak` if the main save is missing or damaged. Keep both files together. A legacy `save_game.txt` moves to the first player who resumes it without a personal save. Historical `highscores.txt` entries remain on the leaderboard. Personal statistics start with the new version.
 
 ## Implementation and tests
 
 - **game.c / game.h** implement validation, scoring, history and deduction. The computer enumerates up to 151,200 permutations. After the symmetric opening move, the computer compares up to 64 guesses against up to 1,024 evenly spaced possible answers. It minimizes the sum of squared feedback group sizes to reduce the expected number of remaining answers. This is a heuristic. Every consistent miss eliminates at least the current guess.
 - **console.c / console.h** handle terminal colors and hidden entry on Windows and POSIX terminals.
 - **storage.c / storage.h** manage saves, score records, progress and input validation.
+- **accounts.c / accounts.h** handle sign-in and HTTPS synchronization with the [Supabase service](server/README.md).
 - **Source.c** runs the menus and game sessions.
 
 After building, run `python3 test_game.py -v` (Windows: `python test_game.py -v`). Set GAME to the executable path if it is in a Visual Studio output directory. Tests use temporary folders. GitHub Actions builds the Visual Studio project on Windows and runs Linux checks with address and undefined behavior sanitizers.
@@ -126,8 +131,8 @@ commit. For example, replace the example version with the intended release.
 
 ```sh
 git fetch origin main
-git tag -a v2.2.0 origin/main -m "Code Breaker 2.2.0"
-git push origin refs/tags/v2.2.0
+git tag -a vX.Y.Z origin/main -m "Code Breaker X.Y.Z"
+git push origin refs/tags/vX.Y.Z
 ```
 
 Only tags matching `vMAJOR.MINOR.PATCH` publish. The workflow tests the x64
