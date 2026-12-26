@@ -145,6 +145,7 @@ int signIn(const char *name, const char *password, int create) {
     int ok = rpc(create?"register":"login",name,proof,"");
     clearSecret(proof,sizeof proof);
     if (!ok) { puts("Account service unavailable."); return 0; }
+    if (!strcmp(reply,"limited")) { puts("Too many attempts. Try again in a minute."); return 0; }
     if (!strcmp(reply,"taken")) { puts("Username already taken. Try another or log in."); return 0; }
     if (!strcmp(reply,"denied")) { puts("Incorrect username or password. Wait two seconds before retrying."); return 0; }
     char *rev=strchr(reply,':');

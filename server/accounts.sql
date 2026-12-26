@@ -4,6 +4,13 @@ create schema if not exists extensions;
 create extension if not exists pgcrypto with schema extensions;
 create schema cb_private;
 revoke all on schema cb_private from public;
+-- Limit costly login and signup operations per gateway IP and minute.
+create table cb_private.requests (
+    bucket bytea primary key,
+    minute_start timestamptz not null,
+    attempts integer not null
+);
+alter table cb_private.requests enable row level security;
 create table cb_private.players (
     username text primary key,
     verifier text not null,
@@ -23,6 +30,9 @@ declare
     token text;
     password_text text;
     next_revision bigint;
+    gateway_ip text := nullif(current_setting('request.headers',true),'')::jsonb ->> 'cf-connecting-ip';
+    current_minute timestamptz := date_trunc('minute',now());
+    used integer;
 begin
     if handle is null or proof is null or payload is null or
        handle !~ '^[a-zA-Z0-9_. -]{1,49}$' or handle <> trim(handle) then
@@ -30,6 +40,17 @@ begin
     end if;
     if op in ('login','register') then
         if proof !~ '^([0-9a-f]{2}){8,72}$' then return 'invalid'; end if;
+        if gateway_ip is not null then
+            insert into cb_private.requests as r values (
+                extensions.digest(gateway_ip,'sha256'),current_minute,1)
+            on conflict (bucket) do update set minute_start=current_minute,
+                attempts=case when r.minute_start=current_minute then r.attempts+1 else 1 end
+            returning attempts into used;
+            if used > 30 then return 'limited'; end if;
+            if used = 1 then
+                delete from cb_private.requests where minute_start < now()-interval '1 day';
+            end if;
+        end if;
         password_text := convert_from(decode(proof,'hex'),'UTF8');
         if op = 'register' then
             insert into cb_private.players(username,verifier)
@@ -66,6 +87,6 @@ begin
     return 'denied';
 end;
 $$;
-revoke all on function public.cb_account(text,text,text,text) from public;
+revoke all on function public.cb_account(text,text,text,text) from public, authenticated;
 grant execute on function public.cb_account(text,text,text,text) to anon;
 commit;

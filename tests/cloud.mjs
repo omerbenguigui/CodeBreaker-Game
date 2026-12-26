@@ -8,7 +8,7 @@ import { createServer } from 'node:http'
 import assert from 'node:assert/strict'
 
 const db = new PGlite({extensions:{pgcrypto}})
-await db.exec('create role anon')
+await db.exec('create role authenticated; create role anon')
 await db.exec(readFileSync('server/accounts.sql','utf8'))
 await db.exec('set role anon')
 const server = createServer(async (req, res) => {
