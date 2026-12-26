@@ -33,25 +33,25 @@ For example, if the secret is `123` and the guess is `132`, the result is **1 Hi
 
 1. Install **Desktop development with C++** with the v143 toolset and a recent Windows SDK.
 2. Extract the entire archive to a writable folder. Open **CodeBreaker.vcxproj** in Visual Studio.
-3. Select **Debug | x64** and press **Ctrl+F5**. All four source files compile as C11.
+3. Select **Debug | x64** and press **Ctrl+F5**. All five source files compile as C11.
 
 Alternatively, build from a Developer Command Prompt.
 
 ```bat
-cl /std:c11 /W4 /TC Source.c game.c storage.c console.c /Fe:codebreaker.exe
+cl /std:c11 /W4 /TC Source.c game.c storage.c console.c accounts.c /Fe:codebreaker.exe
 codebreaker.exe
 ```
 
-On Linux or macOS use GCC or Clang.
+On Linux or macOS use GCC or Clang with libcurl development headers.
 
 ```sh
-cc -std=c11 -Wall -Wextra -Wpedantic -O2 Source.c game.c storage.c console.c -o codebreaker
+cc -std=c11 -Wall -Wextra -Wpedantic -O2 Source.c game.c storage.c console.c accounts.c -lcurl -o codebreaker
 ./codebreaker
 ```
 
 ## Playing
 
-Press Enter on the welcome screen, then enter a name (1–49 bytes, internal spaces allowed). Use the same spelling and capitalization next time. Set the NO_COLOR environment variable to disable colors. Set NO_ANIMATION=1 for instant output.
+Press Enter and choose **3 Local Player** for offline play. Enter a name (1–49 bytes, internal spaces allowed). Use the same spelling and capitalization next time. Set the NO_COLOR environment variable to disable colors. Set NO_ANIMATION=1 for instant output.
 
 | Key | Mode | How it works |
 | --- | --- | --- |
@@ -66,7 +66,9 @@ Solo games offer **i** to reveal one more leading digit, up to all but the last 
 
 ## Profiles and progress
 
-- **S** switches players. Press Enter without a name to cancel.
+- **S** switches users. **5** signs out. **E** exits.
+- Online play requires a configured [account service](server/README.md). In an unconfigured build only Local Player is available. Once configured, choose **2 Create Account** on the opening screen, then **1 Log In** on another device using the same service. Use a unique password. Existing local saves stay separate.
+- Online solo progress, history, personal bests and streaks follow your account. The leaderboard and display settings stay on each computer.
 - **D** toggles color and animation. The choices persist in display.cfg for all players in this folder. Environment overrides take precedence.
 - Solo summaries include the solution, guesses, time, hint penalty, personal best and applicable Challenge streak.
 
@@ -75,7 +77,7 @@ Solo games offer **i** to reveal one more leading digit, up to all but the last 
 - **0** tracks your current and longest Challenge win streak across all levels. A Challenge loss resets the current streak. Classic, pauses, replaced saves and unranked rounds leave it unchanged.
 - **0** shows wins, losses, average guesses per win, best scores per difficulty and achievements for a first win, a hint-free win, winning a challenge and solving Hard or Expert.
 - **3** shows the five lowest scores per level, with earlier entries first on ties. **4** clears the shared leaderboard after confirmation. Personal records remain.
-- The working directory contains plain-text files. Player names are hex-encoded in filenames for compatibility. The files offer no authentication or secrecy. Use one game process at a time.
+- The working directory contains plain-text files. Player names are hex-encoded in filenames for compatibility. Local files offer no authentication or secrecy. Use one game process at a time.
 - Each player has a `player_*.sav` slot and a `player_*.log` results file. Choose **2** after an interruption. The game checks pending writes and automatically tries the matching `.sav.bak` if the main save is missing or damaged. Keep both files together. A legacy `save_game.txt` moves to the first player who resumes it without a personal save. Historical `highscores.txt` entries remain on the leaderboard. Personal statistics start with the new version.
 
 ## Implementation and tests

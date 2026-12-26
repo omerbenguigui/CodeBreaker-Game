@@ -31,6 +31,9 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="Source.c" />
+    <ClCompile Include="accounts.c" />
+    <ClInclude Include="accounts.h" />
+    <ClInclude Include="cloud_config.h" />
     <ClCompile Include="game.c" />
     <ClCompile Include="storage.c" />
     <ClInclude Include="storage.h" />

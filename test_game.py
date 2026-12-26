@@ -18,17 +18,17 @@ class GameTests(unittest.TestCase):
         self.scores = self.root / "highscores.txt"
 
     def play(self, actions):
-        return subprocess.run([GAME], input="\nAda Lovelace\n" + actions, text=True,
+        return subprocess.run([GAME], input="\n3\nAda Lovelace\n" + actions, text=True,
                               cwd=self.root, stdout=subprocess.PIPE,
                               check=True, timeout=5).stdout
 
     def test_old_save_and_history(self):
         self.save.write_text(OLD)
-        out = self.play("2\n000\n12a\n01\n021\n345\n120\nq\n5")
+        out = self.play("2\n000\n12a\n01\n021\n345\n120\nq\ne")
         self.assertIn("Already tried", out)
         self.assertIn("#3  345", out)
         self.assertIn("Hits: 0   Near Hits: 3", out)
-        out = self.play("2\nh\n012\nn\n3\n5")
+        out = self.play("2\nh\n012\nn\n3\ne")
         self.assertIn("#2  021", out)
         self.assertIn("in 5 attempts", out)
         self.assertIn("1.    5  Ada Lovelace", out)
@@ -53,7 +53,7 @@ class GameTests(unittest.TestCase):
         data = "bad\n1 Fake -1\n" + "2 " + "z"*500 + " 1\n"
         data += "".join(f"1 Player {i}\n" for i in range(3000, 0, -1))
         self.scores.write_text(data)
-        out = self.play("3\n4\nn\n5")
+        out = self.play("3\n4\nn\ne")
         self.assertEqual(out.count("  Player\n"), 5)
         self.assertIn("5.    5  Player", out)
         self.assertNotIn("Fake", out)
@@ -85,7 +85,7 @@ class GameTests(unittest.TestCase):
         for level, secret in enumerate(("902", "7380", "98760", "908172"), 1):
             with subprocess.Popen([GAME], cwd=self.root, text=True, stdin=subprocess.PIPE,
                                   stdout=subprocess.PIPE) as proc:
-                proc.stdin.write(f"\nAda\n9\n{level}\n")
+                proc.stdin.write(f"\n3\nAda\n9\n{level}\n")
                 proc.stdin.flush()
                 for turn in range(1, 50):
                     line = proc.stdout.readline()
@@ -98,31 +98,31 @@ class GameTests(unittest.TestCase):
                     proc.stdin.write(f"{hits} {near}\n")
                     proc.stdin.flush()
                     if secret == guess:
-                        self.assertIn("Solved", proc.communicate("n\n5\n", timeout=5)[0])
+                        self.assertIn("Solved", proc.communicate("n\ne\n", timeout=5)[0])
                         break
                 else:
                     proc.kill()
                     self.fail("No solution")
 
     def test_contradiction(self):
-        out = self.play("9\n1\n2 1\n3 0\nn\n5")
+        out = self.play("9\n1\n2 1\n3 0\nn\ne")
         self.assertIn("Inconsistent", out)
         self.assertIn("Solved 012", out)
 
     def test_profiles_and_hints(self):
         self.save.write_text(OLD)
         self.play("2\ni\nq\n")
-        other = subprocess.run([GAME], cwd=self.root, input="\nBob\n2\n1\n1\nq\n",
+        other = subprocess.run([GAME], cwd=self.root, input="\n3\nBob\n2\n1\n1\nq\n",
                                text=True, capture_output=True, check=True, timeout=5)
         self.assertIn("No saved game", other.stdout)
-        out = self.play("2\n012\nn\n0\n5")
+        out = self.play("2\n012\nn\n0\ne")
         self.assertIn("Known prefix: 0", out)
         self.assertIn("Easy personal best: 5", out)
         self.assertIn("First crack", out)
         self.assertEqual(len(list(self.root.glob("*.sav"))), 1)
 
     def test_duel_replay(self):
-        out = self.play("8\n1\n000\n123\n123\ny\n456\n456\nn\n5")
+        out = self.play("8\n1\n000\n123\n123\ny\n456\n456\nn\ne")
         self.assertEqual(out.count("Code cracked"), 2)
         self.assertFalse(self.scores.exists())
 
@@ -131,7 +131,7 @@ class GameTests(unittest.TestCase):
         path = next(self.root.glob("*.sav"))
         path.write_text("V2 10\n0 42\n3 0\n0 1 2\n")
         out = self.play("2\n" + "".join(f"9{i}8\n" for i in range(8))
-                        + "789\n678\ny\nq\n0\n5")
+                        + "789\n678\ny\nq\n0\ne")
         self.assertIn("Out of guesses", out)
         self.assertIn("Losses: 1", out)
         self.assertIn("0:42", out)
@@ -144,7 +144,7 @@ class GameTests(unittest.TestCase):
         log = slot.with_suffix(".log")
         log.write_text("3 5 0 10 1\n4 3 0 0 1\n5 10 0 10 1\n3 3 0 10 0\n")
         slot.write_text("V2 10\n0 15\n6 9\n0 1 2 3 4 5\n5 4 3 2 1 0\n0 6\n")
-        out = self.play("2\n012345\nn\nh\n3\n5")
+        out = self.play("2\n012345\nn\nh\n3\ne")
         self.assertIn("Challenge streak: 3  Best streak: 3", out)
         self.assertIn("Expert  | Challenge | Win", out)
         self.assertIn("Five-digit master", out)
@@ -152,48 +152,48 @@ class GameTests(unittest.TestCase):
         self.assertIn("1.   10  Ada Lovelace", out)
         with log.open("a") as file:
             file.write("6 10 1 10 0\n4 3 0 0 1\n")
-        self.assertIn("Challenge streak: 0  Best streak: 3", self.play("0\n5"))
+        self.assertIn("Challenge streak: 0  Best streak: 3", self.play("0\ne"))
 
     def test_long_input_and_bad_expert_save(self):
         self.save.write_text("7 0\n0 1 2 3 4 5 6\n")
-        out = self.play("1"*5000 + "\n2\n8\n4\n012345\n012345\nn\n5")
+        out = self.play("1"*5000 + "\n2\n8\n4\n012345\n012345\nn\ne")
         self.assertIn("too long", out)
         self.assertIn("Invalid or incomplete", out)
         self.assertIn("Code cracked", out)
 
 
     def test_welcome_and_menu(self):
-        out = self.play("p\nd\n3\nH\n5\n")
+        out = self.play("p\nd\n3\nH\nE\n")
         self.assertLess(out.index("WELCOME TO CODE BREAKER"), out.index("Press ENTER"))
-        self.assertLess(out.index("Press ENTER"), out.index("Player name"))
-        keys = [out.index(f"[{key}]") for key in "0123456789DHS"]
+        self.assertLess(out.index("Press ENTER"), out.index("Local player name"))
+        keys = [out.index(f"[{key}]", out.index("[0]")) for key in "0123456789DHSE"]
         self.assertEqual(keys, sorted(keys))
-        self.assertIn("[S]  Switch User", out)
-        self.assertIn("Choose 0-9, D, H or S.", out)
+        self.assertIn("[S]  Switch User\n   [E]  Exit", out)
+        self.assertIn("Choose 0-9, D, H, S or E.", out)
         self.assertIn("DISPLAY", out)
         self.assertIn("PLAYER  /  Ada Lovelace", out)
 
     def test_switch_and_cancel(self):
         self.save.write_text(OLD)
-        out = self.play("2\nq\nS\nBob\n2\ns\n\ns\nAda Lovelace\n2\n012\nn\n5")
+        out = self.play("2\nq\nS\n3\nBob\n2\ns\n4\ns\n3\nAda Lovelace\n2\n012\nn\ne")
         self.assertIn("No saved game found.", out)
         self.assertEqual(out.count("CODE BREAKER   /   Bob"), 3)
         self.assertIn("NEW RECORD!", out)
         self.assertFalse(list(self.root.glob("*.sav*")))
 
     def test_display_preferences(self):
-        self.play("D\n1\n2\n3\n5")
-        out = self.play("D\n3\n5")
+        self.play("D\n1\n2\n3\ne")
+        out = self.play("D\n3\ne")
         self.assertEqual(out.count("[off]"), 2)
         (self.root / "display.cfg").write_text("1 99")
-        self.assertEqual(self.play("D\n3\n5").count("[on]"), 2)
+        self.assertEqual(self.play("D\n3\ne").count("[on]"), 2)
 
     def test_restore_backup(self):
         self.save.write_text(OLD)
         self.play("2\n345\nq\n")
         slot = next(self.root.glob("*.sav"))
         slot.write_text("V2 0\n")
-        out = self.play("2\n012\nn\n5")
+        out = self.play("2\n012\nn\ne")
         self.assertIn("Recovered from backup", out)
         self.assertIn("in 4 attempts", out)
         self.assertFalse(list(self.root.glob("*.sav*")))
@@ -214,7 +214,7 @@ class GameTests(unittest.TestCase):
     def test_tied_score_is_not_new_record(self):
         for first in (True, False):
             self.save.write_text(OLD)
-            out = self.play("2\ni\n012\nn\n5")
+            out = self.play("2\ni\n012\nn\ne")
             self.assertEqual("NEW RECORD!" in out, first)
             self.assertIn("Personal best: 5", out)
             self.assertIn("Hints: 1 (+2)", out)

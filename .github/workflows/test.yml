@@ -18,7 +18,7 @@ jobs:
       - if: runner.os == 'Windows'
         run: msbuild CodeBreaker.vcxproj /p:Platform=x64 /p:Configuration=Release /p:OutDir=./
       - if: runner.os == 'Linux'
-        run: gcc -std=c11 -Wall -Wextra -Wpedantic -Werror -fsanitize=address,undefined -fno-sanitize-recover=all -no-pie Source.c game.c storage.c console.c -o codebreaker
+        run: gcc -std=c11 -Wall -Wextra -Wpedantic -Werror -fsanitize=address,undefined -fno-sanitize-recover=all -no-pie Source.c game.c storage.c console.c accounts.c -lcurl -o codebreaker
       - run: python test_game.py -v
       - if: runner.os == 'Linux'
         run: gcc -std=c11 -Wall -Wextra -Werror -O2 tests/unit.c game.c -o /tmp/unit && /tmp/unit

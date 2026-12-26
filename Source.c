@@ -13,6 +13,7 @@
 #include "game.h"
 #include "console.h"
 #include "storage.h"
+#include "accounts.h"
 static int prompt(const char *label, char line[LINE]) {
     for (;;) {
         fputs(label, stdout);
@@ -62,10 +63,10 @@ static int welcome(void) {
 static int mainMenu(const char *name) {
     static const char *const labels[] = {
         "My Profile", "Classic", "Resume", "High Scores", "Reset Scores",
-        "Exit", "Rules", "Challenge (10 guesses)", "Two Players", "Computer Guesses",
-        "Display Settings", "History", "Switch User"
+        "Sign Out", "Rules", "Challenge (10 guesses)", "Two Players", "Computer Guesses",
+        "Display Settings", "History", "Switch User", "Exit"
     };
-    static const char keys[] = "0123456789DHS";
+    static const char keys[] = "0123456789DHSE";
     tone(CYAN);
     printf("\n  CODE BREAKER   /   %s\n", name);
     puts("  ------------------------------------------");
@@ -83,9 +84,9 @@ static int mainMenu(const char *name) {
             const char *key = strchr(keys, toupper((unsigned char)*line));
             if (key) return *key;
         }
-        puts("  Choose 0-9, D, H or S.");
+        puts("  Choose 0-9, D, H, S or E.");
     }
-    return '5';
+    return 'E';
 }
 
 static int confirm(const char *label) {
@@ -312,18 +313,49 @@ static void settings(void) {
     }
 }
 
+static int secretInput(const char *label, char value[LINE]) {
+    int hidden = hideInput();
+    if (hidden < 0) { puts("Cannot hide input."); return 0; }
+    int ok = prompt(label, value);
+    if (hidden) restoreInput();
+    puts("");
+    return ok && *value;
+}
+
 static int switchPlayer(char name[LINE], int initial) {
     char next[LINE];
-    while (prompt(initial ? "Player name > " : "New player (Enter to cancel) > ", next)) {
-        if (!initial && !*next) return 0;
-        if (validName(next)) {
-            strcpy(name, next);
-            selectPlayer(name);
-            return 1;
+    for (;;) {
+        tone(CYAN);
+        puts("\n  ACCOUNT\n  ------------------------------------------");
+        tone(NORMAL);
+        int mode = menu(initial ?
+            "  [1] Log In\n  [2] Create Account\n  [3] Local Player\n  [4] Exit" :
+            "  [1] Log In\n  [2] Create Account\n  [3] Local Player\n  [4] Cancel", '4');
+        if (!mode || mode == 4) return 0;
+        if (mode != 3 && !configured()) {
+            puts("Online accounts are not configured yet. Local Player works offline.");
+            continue;
         }
-        puts("Use 1-49 bytes with no leading or trailing spaces.");
+        if (!prompt(mode == 3 ? "Local player name > " : "Username > ", next)) return 0;
+        if (!*next && !initial) return 0;
+        if (!validName(next)) { puts("Use 1-49 bytes without surrounding spaces."); continue; }
+        if (mode != 3) {
+            char pass[LINE] = {0}, repeat[LINE] = {0};
+            int ok = secretInput("Password (8-72 bytes) > ", pass);
+            if (ok && mode == 2) {
+                ok = secretInput("Confirm password > ", repeat) && !strcmp(pass, repeat);
+                if (!ok) puts("Passwords do not match.");
+            }
+            if (ok) ok = signIn(next, pass, mode == 2);
+            clearSecret(pass, sizeof pass);
+            clearSecret(repeat, sizeof repeat);
+            if (!ok) continue;
+            puts("Signed in. Cloud sync active.");
+        }
+        strcpy(name, next);
+        selectPlayer(name);
+        return 1;
     }
-    return 0;
 }
 
 int main(void) {
@@ -334,7 +366,16 @@ int main(void) {
     if (!welcome() || !switchPlayer(name, 1)) return 0;
     for (;;) {
         switch (mainMenu(name)) {
-        case 'S': switchPlayer(name, 0); break;
+        case 'S':
+            if (!online()) { switchPlayer(name, 0); break; }
+            /* An online account always requires reauthentication after switching. */
+            signOut();
+            if (!switchPlayer(name, 1)) return 0;
+            break;
+        case '5':
+            signOut();
+            if (!switchPlayer(name, 1)) return 0;
+            break;
         case 'D': settings(); break;
         case '1': newGame(name, 0); break;
         case '2': resume(name); break;
@@ -350,7 +391,7 @@ int main(void) {
         case '9': computer(); break;
         case 'H': profile(name, 1); break;
         case '0': profile(name, 0); break;
-        default: puts("Goodbye!"); return 0;
+        default: signOut(); puts("Goodbye!"); return 0;
         }
     }
 }

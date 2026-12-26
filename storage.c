@@ -15,6 +15,7 @@
 
 #include "game.h"
 #include "storage.h"
+#include "accounts.h"
 #define SCORES "highscores.txt"
 #define LEGACY "save_game.txt"
 static char slot[128], journal[128], backup[140], pending[140];
@@ -119,9 +120,7 @@ static int replaceFile(const char *temp, const char *target) {
 #endif
 }
 
-static int writeSnapshot(const Game *game, const char *temp, const char *target) {
-    FILE *file = fopen(temp, "wx");
-    if (!file) return 0;
+static void serialize(FILE *file, const Game *game) {
     fprintf(file, "V2 %d\n%d %d\n", game->limit, game->hints, game->seconds);
     fprintf(file, "%d %d\n", game->size, game->attempts);
     writeCode(file, game->secret);
@@ -133,6 +132,12 @@ static int writeSnapshot(const Game *game, const char *temp, const char *target)
         for (int i = 0; i < game->count - 1; ++i)
             fprintf(file, "%s\n", game->guesses[i].digits);
     }
+}
+
+static int writeSnapshot(const Game *game, const char *temp, const char *target) {
+    FILE *file = fopen(temp, "wx");
+    if (!file) return 0;
+    serialize(file, game);
     int ok = !ferror(file) && fflush(file) == 0;
 #ifdef _WIN32
     if (ok) ok = _commit(_fileno(file)) == 0;
@@ -146,6 +151,15 @@ static int writeSnapshot(const Game *game, const char *temp, const char *target)
 }
 
 int save(const Game *game) {
+    if (online()) {
+        FILE *file = cloudRead(-1);
+        if (!file) return 0;
+        serialize(file, game);
+        int ok = cloudWrite(file, 0);
+        fclose(file);
+        if (!ok) puts("Cloud sync failed. Check your connection or sign in again.");
+        return ok;
+    }
     if (!writeSnapshot(game, pending, slot)) return 0;
     char temp[150];
     snprintf(temp, sizeof temp, "%s.tmp", backup);
@@ -222,7 +236,7 @@ static int readStats(const char *name, int history, Stats *stats) {
     int quiet = stats != NULL;
     if (quiet) memset(stats, 0, sizeof *stats);
     if (!quiet) printf("\nPLAYER  /  %s\n", name);
-    FILE *file = fopen(journal, "r");
+    FILE *file = online() ? cloudRead(1) : fopen(journal, "r");
     if (!file) {
         if (quiet) return errno == ENOENT;
         if (errno == ENOENT) puts("Finish a solo game to earn your first result.");
@@ -303,12 +317,18 @@ int playerStats(Stats *stats) {
 
 void recordResult(const Game *g, const char *name, int won) {
     if (won) recordScore(g->size-2, name, g->attempts + 2*g->hints);
-    FILE *file = fopen(journal, "a");
+    FILE *file = online() ? cloudRead(-1) : fopen(journal, "a");
     if (file) {
         int ok = fprintf(file, "%d %d %d %d %d %d %s\n", g->size, g->attempts,
                          g->hints, g->limit, won, g->seconds, g->secret.digits);
+        if (online()) {
+            if (ok < 0 || !cloudWrite(file, 1)) puts("Result not synced. Sign in again to check your save.");
+            fclose(file);
+            return;
+        }
         if (fclose(file) || ok < 0) puts("Could not update profile.");
     } else perror(journal);
+    if (online()) return;
     if (remove(backup) && errno != ENOENT) perror(backup);
     if (remove(slot) && errno != ENOENT) perror(slot);
 }
@@ -353,12 +373,24 @@ static int recoverPending(void) {
 }
 
 int slotStatus(void) {
+    if (online()) return cloudHasSave();
     if (!recoverPending()) { perror("Recovery"); return -1; }
     Game g;
     return readSnapshot(slot, &g) != 0 || readSnapshot(backup, &g) != 0;
 }
 
 int load(Game *game) {
+    if (online()) {
+        if (!cloudHasSave()) { puts("No saved game found."); return 0; }
+        FILE *file = cloudRead(0);
+        if (!file) return 0;
+        Game g = {0};
+        int ok = parseSave(file, &g);
+        fclose(file);
+        if (ok) *game = g;
+        else puts("Invalid cloud save.");
+        return ok;
+    }
     if (!recoverPending()) { perror("Recovery"); return 0; }
     int primary = readSnapshot(slot, game);
     if (primary == 1) return 1;

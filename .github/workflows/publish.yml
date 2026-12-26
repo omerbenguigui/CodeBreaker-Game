@@ -34,7 +34,7 @@ jobs:
           }
           $base = "CodeBreaker-$version-win64"
           $env:GAME = "$base.exe"
-          cl /std:c11 /W4 /O2 /MT /TC Source.c storage.c console.c game.c "/Fe:$env:GAME"
+          cl /std:c11 /W4 /O2 /MT /TC Source.c accounts.c storage.c console.c game.c "/Fe:$env:GAME"
           if ($LASTEXITCODE) { exit 1 }
           cl /std:c11 /O2 /MT /TC tests\unit.c game.c /Fe:unit.exe
           if ($LASTEXITCODE) { exit 1 }
