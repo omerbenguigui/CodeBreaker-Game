@@ -1,50 +1,102 @@
-# CodeBreaker
+# Code Breaker 2.1
+
+[Release history](CHANGELOG.md) · [Architecture and solver complexity](docs/architecture.md)
 
 A Bulls and Cows-style console game written in C. Guess a secret sequence of unique digits using feedback after each attempt.
 
+![Expert Challenge terminal demo](docs/demo.svg)
+
+[Main menu](docs/menu.svg) · [Solved Expert round](docs/expert.svg)
+
 ## Game rules
 
-Choose a difficulty: **Easy** uses 3 digits, **Medium** uses 4 and **Hard** uses 5. Digits range from 0 to 9 and cannot repeat. A sequence may start with zero.
+Choose a difficulty: **Easy** uses 3 digits, **Medium** uses 4, **Hard** uses 5 and **Expert** uses 6. Digits range from 0 to 9 and cannot repeat. A sequence may start with zero.
 
 - **Hit:** a correct digit in the correct position.
 - **Near Hit:** a correct digit in a different position.
 
 For example, if the secret is `123` and the guess is `132`, the result is **1 Hit, 2 Near Hits**. The game ends when every digit is in the correct position.
 
-## Features
+## Visual Studio 2022
 
-- Checks guess length, digit characters and duplicate digits.
-- Saves progress after each guess and can resume a saved game.
-- Records completed games and displays the five lowest attempt counts for each difficulty.
-- Provides separate menus for starting, loading and viewing scores.
+1. Install **Desktop development with C++** with the v143 toolset and a recent Windows SDK.
+2. Extract the entire archive to a writable folder. Open **CodeBreaker.vcxproj** in Visual Studio.
+3. Select **Debug | x64** and press **Ctrl+F5**. All four source files compile as C11.
 
-## Build and run
-
-Use Windows with Visual Studio or Visual Studio Build Tools and the **Desktop development with C++** workload. The source uses Microsoft C runtime functions such as `scanf_s`, `fopen_s` and `strcpy_s`.
-
-In a Developer Command Prompt, from the repository directory:
+Alternatively, build from a Developer Command Prompt.
 
 ```bat
-cl /W4 /TC Source.c /Fe:codebreaker.exe
+cl /std:c11 /W4 /TC Source.c game.c storage.c console.c /Fe:codebreaker.exe
 codebreaker.exe
 ```
 
-You can also add `Source.c` to an empty Visual Studio console project and build it as C. Enter your name, choose **New Game**, select a difficulty and type guesses without spaces.
+On Linux or macOS use GCC or Clang.
 
-## Files and code
+```sh
+cc -std=c11 -Wall -Wextra -Wpedantic -O2 Source.c game.c storage.c console.c -o codebreaker
+./codebreaker
+```
 
-| File | Purpose |
-| --- | --- |
-| `Source.c` | Menus, guess validation, scoring, saved games and high scores |
-| `save_game.txt` | Generated progress file; removed when the game is won |
-| `highscores.txt` | Generated record of completed games |
+## Playing
 
-`GameState` holds the secret, previous guess, attempt count and most recent result. `checkGuess()` counts exact matches first, then checks unmatched digits for near hits.
+Enter a name (1–49 bytes, internal spaces allowed). Use the same spelling and capitalization next time. Set the NO_COLOR environment variable to disable colors. Set NO_ANIMATION=1 for instant output.
 
-## Current scope
+| Key | Mode | How it works |
+| --- | --- | --- |
+| 1 | Classic | Unlimited guesses. Lower scores win. |
+| 7 | Challenge | Solve within 10 valid guesses. A miss on the last turn records a loss. |
+| 8 | Two players | One player enters a hidden code in the terminal and hands the keyboard to the guesser. |
+| 9 | Computer guesses | Think of a code. For each guess type hits and near hits separated by a space, e.g. `1 2`. Inconsistent answers prompt a retry. |
 
-This is a single-player study project. Save files are plain text and assume valid local data. The score loader uses fixed-size arrays, and menu input handling needs further work for malformed input or end-of-file. There is no automated test suite yet.
+In human guessing modes, type **h** for your last ten guesses, **?** for rules or **q** to return. Invalid guesses and repeats in that history are free. Time updates after input and excludes time spent away from a saved game. Answer **y** after a round to replay at the same difficulty.
 
-The project exercises arrays, structs, string validation, sorting and file persistence in C.
+Solo games offer **i** to reveal one more leading digit, up to all but the last digit. Each hint adds two points to your score without using a guess. For example, four guesses with one hint score six. Two-player and computer rounds are unranked and end when you leave.
+
+## Profiles and progress
+
+- **p** switches players. Press Enter without a name to cancel.
+- **s** toggles color and animation. The choices persist in display.cfg for all players in this folder. Environment overrides take precedence.
+- Solo summaries include the solution, guesses, time, hint penalty, personal best and applicable Challenge streak.
+
+- **2** resumes your solo slot. Starting a new solo game asks before replacing it. Pausing or replacing a game does not record a loss.
+- **h** in the main menu lists all recorded solo results from oldest to newest. Older entries without time or solution show dashes. During a round **h** still shows recent guesses.
+- **0** tracks your current and longest Challenge win streak across all levels. A Challenge loss resets the current streak. Classic, pauses, replaced saves and unranked rounds leave it unchanged.
+- **0** shows wins, losses, average guesses per win, best scores per difficulty and achievements for a first win, a hint-free win, winning a challenge and solving Hard or Expert.
+- **3** shows the five lowest scores per level, with earlier entries first on ties. **4** clears the shared leaderboard after confirmation. Personal records remain.
+- The working directory contains plain-text files. Player names are hex-encoded in filenames for compatibility. The files offer no authentication or secrecy. Use one game process at a time.
+- Each player has a `player_*.sav` slot and a `player_*.log` results file. Choose **2** after an interruption. The game checks pending writes and automatically tries the matching `.sav.bak` if the main save is missing or damaged. Keep both files together. A legacy `save_game.txt` moves to the first player who resumes it without a personal save. Historical `highscores.txt` entries remain on the leaderboard. Personal statistics start with the new version.
+
+## Implementation and tests
+
+- **game.c / game.h** implement validation, scoring, history and deduction. The computer enumerates up to 151,200 permutations. After the symmetric opening move, the computer compares up to 64 guesses against up to 1,024 evenly spaced possible answers. It minimizes the sum of squared feedback group sizes to reduce the expected number of remaining answers. This is a heuristic. Every consistent miss eliminates at least the current guess.
+- **console.c / console.h** handle terminal colors and hidden entry on Windows and POSIX terminals.
+- **storage.c / storage.h** manage saves, score records, progress and input validation.
+- **Source.c** runs the menus and game sessions.
+
+After building, run `python3 test_game.py -v` (Windows: `python test_game.py -v`). Set GAME to the executable path if it is in a Visual Studio output directory. Tests use temporary folders. GitHub Actions builds the Visual Studio project on Windows and runs Linux checks with address and undefined behavior sanitizers.
 
 [More projects](https://github.com/omerbenguigui)
+
+## C tests and benchmark
+
+From the project directory on Linux or macOS run the following commands.
+
+```sh
+cc -std=c11 -O2 tests/unit.c game.c -o /tmp/codebreaker-unit
+/tmp/codebreaker-unit
+```
+
+In a Visual Studio Developer Command Prompt run:
+```bat
+cl /std:c11 /O2 /TC tests\unit.c game.c /Fe:unit.exe
+unit.exe
+```
+
+The tests check the full code lists and play 32 evenly spaced solutions per level. Mean guesses from a local Linux run are shown below. Results depend on the sample.
+
+| Level | First remaining code | Sampled strategy |
+| --- | ---: | ---: |
+| Easy | 5.38 | 5.16 |
+| Medium | 5.50 | 5.28 |
+| Hard | 5.88 | 5.84 |
+| Expert | 6.62 | 6.28 |

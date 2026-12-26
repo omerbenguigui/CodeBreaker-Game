@@ -1,0 +1,24 @@
+name: Console game tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@v1
+      - if: runner.os == 'Windows'
+        run: msbuild CodeBreaker.vcxproj /p:Platform=x64 /p:Configuration=Release /p:OutDir=./
+      - if: runner.os == 'Linux'
+        run: gcc -std=c11 -Wall -Wextra -Wpedantic -Werror -fsanitize=address,undefined -fno-sanitize-recover=all -no-pie Source.c game.c storage.c console.c -o codebreaker
+      - run: python test_game.py -v
+      - if: runner.os == 'Linux'
+        run: gcc -std=c11 -Wall -Wextra -Werror -O2 tests/unit.c game.c -o /tmp/unit && /tmp/unit

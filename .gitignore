@@ -1,0 +1,17 @@
+/codebreaker
+/codebreaker.exe
+/Source.obj
+/save_game.txt
+/save_game.txt.tmp
+/highscores.txt
+/.vs/
+player_*.sav*
+player_*.log
+/x64/
+*.obj
+*.vcxproj.user
+*.sln
+/CodeBreaker.exe
+
+/display.cfg*
+/unit.exe

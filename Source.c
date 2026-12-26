@@ -1,339 +1,323 @@
+#ifdef _WIN32
+#define _CRT_SECURE_NO_WARNINGS
+#include <windows.h>
+#endif
+#include <errno.h>
+#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
 
-#define DIGIT_RANGE 10
-#define MAX_DIGITS 5
-#define MAX_NAME_LEN 50
-
-typedef struct {
-    int hit;
-    int nearHit;
-} Result;
-
-typedef struct {
-    int difficulty;
-    int attempts;
-    int secret[MAX_DIGITS];
-    int lastGuess[MAX_DIGITS];
-    Result lastResult;
-} GameState;
-
-void clearInput() {
-    while (getchar() != '\n');
-}
-
-int selectDifficulty() {
-    printf("\nChoose your difficulty level:\n");
-    printf("1. Easy (3 digits)\n");
-    printf("2. Medium (4 digits)\n");
-    printf("3. Hard (5 digits)\n\n");
-
-    int level = 0;
-    while (level < 1 || level > 3) {
-        printf("Select difficulty level (1-3): ");
-        scanf_s("%d", &level);
-        clearInput();
-        if (level < 1 || level > 3) {
-            printf("Invalid choice. Please try again.\n");
-        }
-    }
-    return level;
-}
-
-void generateSecret(int secret[], int size) {
-    int used[DIGIT_RANGE] = { 0 };
-    int i = 0;
-    while (i < size) {
-        int digit = rand() % DIGIT_RANGE;
-        if (!used[digit]) {
-            secret[i] = digit;
-            used[digit] = 1;
-            i++;
-        }
+#include "game.h"
+#include "console.h"
+#include "storage.h"
+static int prompt(const char *label, char line[LINE]) {
+    for (;;) {
+        fputs(label, stdout);
+        fflush(stdout);
+        int status = readLine(stdin, line);
+        if (status >= 0) return status;
+        puts("Invalid or too long input.");
     }
 }
 
-void getUserGuess(int guess[], int size) {
-    char input[100];
-    int valid = 0;
-    while (!valid) {
-        printf("Enter your guess (%d different digits): ", size);
-        fgets(input, sizeof(input), stdin);
-        input[strcspn(input, "\n")] = 0;
-        if (strlen(input) != size) {
-            printf("Error: Enter exactly %d digits.\n", size);
+static int menu(const char *options, char max) {
+    char line[LINE];
+    puts(options);
+    while (prompt("Choose > ", line)) {
+        if (max == '9') {
+            if (!strcmp(line, "h")) return 10;
+            if (!strcmp(line, "p")) return 11;
+            if (!strcmp(line, "s")) return 12;
+        }
+        if (line[0] >= (max == '9' ? '0' : '1') && line[0] <= max && !line[1])
+            return line[0] - '0';
+        printf("Choose a listed option up to %c.\n", max);
+    }
+    return max == '9' ? 5 : 0;
+}
+
+static int confirm(const char *label) {
+    char line[LINE];
+    return prompt(label, line) && (!strcmp(line, "y") || !strcmp(line, "Y"));
+}
+
+static void rules(void) {
+    puts("Use different digits from 0 to 9. Zero can come first.\n"
+         "Hit = right digit and position. Near Hit = right digit, wrong position.\n"
+         "Example: secret 123, guess 132 gives 1 Hit and 2 Near Hits.");
+}
+
+static void displayGuess(const Game *game, int index) {
+    Code guess = game->guesses[index];
+    Result r = evaluate(game->secret, guess);
+    printf("  #%d  %-6s  | ", game->attempts-game->count+index+1, guess.digits);
+    tone(GREEN);
+    printf("Hits: %d", r.hits);
+    tone(GOLD);
+    printf("   Near Hits: %d\n", r.nearHits);
+    tone(NORMAL);
+}
+
+static void finish(Game *g, const char *name, int won) {
+    Stats before;
+    int known = playerStats(&before);
+    int score = g->attempts + 2*g->hints;
+    tone(won ? GREEN : GOLD);
+    puts("\n  +----------------------------------------+");
+    animate(won ? "  |           CODE CRACKED!                |"
+                : "  |           CHALLENGE OVER               |");
+    puts("  +----------------------------------------+");
+    tone(NORMAL);
+    printf("  %s  /  %s  /  %s\n", name, levels[g->size-3],
+           g->limit ? "Challenge" : "Classic");
+    if (won) printf("  Solved %s in %d attempt%s. Score: %d\n", g->secret.digits,
+                    g->attempts, g->attempts == 1 ? "" : "s", score);
+    else printf("  Out of guesses. Code: %s  Attempts: %d\n", g->secret.digits, g->attempts);
+    printf("  Time: %02d:%02d    Hints: %d (+%d)\n", g->seconds/60,
+           g->seconds%60, g->hints, g->hints*2);
+    if (known) {
+        int best = before.best[g->size-3];
+        if (won && (!best || score < best)) {
+            tone(GREEN);
+            printf("  Personal best: %d  NEW RECORD!\n", score);
+            tone(NORMAL);
+        } else if (best) printf("  Personal best: %d\n", best);
+        else puts("  Personal best: --");
+        if (g->limit) printf("  Challenge streak: %llu\n", won ? before.streak+1 : 0ULL);
+    }
+    puts("  +----------------------------------------+");
+    recordResult(g, name, won);
+}
+
+static int play(Game *g, const char *name, int duel) {
+    tone(CYAN);
+    printf("\n%s  /  %s  /  %d digits  /  %s\n", duel ? "DUEL" : g->limit ? "CHALLENGE" : "CLASSIC", levels[g->size-3], g->size, name);
+    tone(NORMAL);
+    puts("h = history    ? = rules    q = return");
+    if (!duel) puts("i = reveal next digit (+2 score)    Lower scores win. Autosave on.");
+    if (g->count) displayGuess(g, g->count-1);
+    char line[LINE];
+    time_t start = time(NULL);
+    int dirty = 0;
+    for (;;) {
+        if (g->hints) printf("Known prefix: %.*s\n", g->hints, g->secret.digits);
+        if (g->limit) printf("%d guesses left  |  ", g->limit-g->attempts);
+        printf("%d:%02d  |  ", g->seconds/60, g->seconds%60);
+        int input = prompt("Guess > ", line);
+        time_t now = time(NULL);
+        double elapsed = difftime(now, start);
+        if (elapsed > 0 && elapsed <= INT_MAX-g->seconds) g->seconds += (int)elapsed;
+        start = now;
+        if (!input || !strcmp(line, "q")) {
+            if (!duel && !save(g)) {
+                puts("Save failed.");
+                if (dirty && input && !confirm("Leave anyway? [y/N] ")) continue;
+            }
+            return 0;
+        }
+        if (!strcmp(line, "?")) { rules(); continue; }
+        if (!strcmp(line, "h")) {
+            puts("  TRY CODE     | FEEDBACK");
+            if (!g->count) puts("No guesses yet.");
+            for (int i = 0; i < g->count; ++i) displayGuess(g, i);
             continue;
         }
-        int used[DIGIT_RANGE] = { 0 };
-        valid = 1;
-        for (int i = 0; i < size; i++) {
-            if (input[i] < '0' || input[i] > '9') {
-                valid = 0;
+        if (!duel && !strcmp(line, "i")) {
+            if (g->hints == g->size-1) { puts("No more hints."); continue; }
+            g->hints++;
+        } else {
+            if (!validCode(line, g->size)) {
+                printf("Enter exactly %d unique digits (0-9).\n", g->size);
+                continue;
+            }
+            int i = 0;
+            while (i < g->count && strcmp(line, g->guesses[i].digits)) i++;
+            if (i < g->count) {
+                puts("Already tried. No attempt charged.");
+                displayGuess(g, i);
+                continue;
+            }
+            if (g->attempts >= INT_MAX-10) { puts("Attempt limit reached."); return 0; }
+            Code guess = {{0}};
+            strcpy(guess.digits, line);
+            remember(g, guess);
+            g->attempts++;
+            displayGuess(g, g->count-1);
+            int won = !strcmp(line, g->secret.digits);
+            if (won || g->attempts == g->limit) {
+                if (duel) animate("[ * * * ]  UNLOCKED");
+                if (duel) printf("Code cracked in %d guesses, %d seconds!\n", g->attempts, g->seconds);
+                else finish(g, name, won);
+                return 1;
+            }
+        }
+        if (!duel) {
+            dirty = !save(g);
+            if (dirty) puts("Warning: autosave failed.");
+        }
+    }
+}
+
+static int difficulty(void) {
+    int level = menu("\n1  Easy (3 digits)\n2  Medium (4 digits)\n3  Hard (5 digits)\n4  Expert (6 digits)\n5  Back", '5');
+    return level && level < 5 ? level+2 : 0;
+}
+
+static void solo(Game g, const char *name, int fresh) {
+    for (;;) {
+        if (fresh && !save(&g)) { puts("Cannot save. Check permissions and temporary file."); return; }
+        if (!play(&g, name, 0) || !confirm("Play again? [y/N] ")) return;
+        Game next = {0};
+        next.limit = g.limit;
+        next.size = g.size;
+        next.secret = generate(g.size);
+        g = next;
+        fresh = 1;
+    }
+}
+
+static void newGame(const char *name, int limit) {
+    Game g = {0};
+    g.size = difficulty();
+    if (!g.size) return;
+    int status = slotStatus();
+    if (status < 0 || (status && !confirm("Replace your saved game? [y/N] "))) return;
+    g.limit = limit;
+    g.secret = generate(g.size);
+    solo(g, name, 1);
+}
+
+static void resume(const char *name) {
+    Game g;
+    if (load(&g)) solo(g, name, 0);
+}
+
+static void duel(const char *name) {
+    int size = difficulty();
+    if (!size) return;
+    for (;;) {
+        Game g = {0};
+        g.size = size;
+        char line[LINE];
+        printf("Setter: enter %d unique digits. No save or ranking.\n", size);
+        int hidden = hideInput();
+        if (hidden < 0) { puts("Cannot hide code."); return; }
+        int ok = prompt("Secret > ", line);
+        if (hidden) restoreInput();
+        puts("");
+        if (!ok || !strcmp(line, "q")) return;
+        if (!validCode(line, size)) { puts("Invalid code. Try again."); continue; }
+        strcpy(g.secret.digits, line);
+        puts("Pass the keyboard to the guesser.");
+        if (!play(&g, name, 1) || !confirm("Play again? [y/N] ")) return;
+    }
+}
+
+static void computer(void) {
+    static Code pool[MAX_CODES];
+    int size = difficulty();
+    if (!size) return;
+    do {
+        printf("Think of %d unique digits. Enter hits and near hits, e.g. 1 2, or q.\n", size);
+        int count = candidates(pool, size);
+        for (int turn = 1; ; ++turn) {
+            Code guess = turn == 1 ? pool[0] : chooseGuess(pool, count);
+            printf("#%d  %s  (%d possibilities)\n", turn, guess.digits, count);
+            for (;;) {
+                char line[LINE];
+                if (!prompt("Hits NearHits > ", line) || !strcmp(line, "q")) return;
+                Result r;
+                if (number(strtok(line, " "), 0, size, &r.hits) &&
+                    number(strtok(NULL, " "), 0, size, &r.nearHits) && !strtok(NULL, " ")) {
+                    int left = narrow(pool, count, guess, r);
+                    if (left) { count = left; break; }
+                }
+                puts("Inconsistent feedback. Check both counts.");
+            }
+            if (!strcmp(pool[0].digits, guess.digits)) {
+                animate("[ * * * ]  SOLVED");
+                printf("Solved %s in %d guesses!\n", guess.digits, turn);
                 break;
             }
-            int digit = input[i] - '0';
-            if (used[digit]) {
-                valid = 0;
-                break;
-            }
-            used[digit] = 1;
-            guess[i] = digit;
         }
-        if (!valid)
-            printf("Error: Digits must be 0-9 and unique.\n");
+    } while (confirm("Play again? [y/N] "));
+}
+
+static int colors = 1, motion = 1;
+
+static void settings(void) {
+    for (;;) {
+        printf("\n  DISPLAY  /  All players\n  1  Colors      [%s]\n  2  Animation   [%s]\n",
+               colors ? "on" : "off", motion ? "on" : "off");
+        if (getenv("NO_COLOR") || getenv("NO_ANIMATION"))
+            puts("  Environment overrides take priority.");
+        int choice = menu("  3  Back", '3');
+        if (!choice || choice == 3) return;
+        if (choice == 1) colors = !colors;
+        else motion = !motion;
+        configureDisplay(colors, motion);
+        saveDisplay(colors, motion);
     }
 }
 
-Result checkGuess(int secret[], int guess[], int size) {
-    Result result = { 0, 0 };
-    int usedSecret[10] = { 0 };
-    int usedGuess[10] = { 0 };
-    for (int i = 0; i < size; i++) {
-        if (secret[i] == guess[i]) {
-            result.hit++;
-            usedSecret[i] = 1;
-            usedGuess[i] = 1;
+static int switchPlayer(char name[LINE], int initial) {
+    char next[LINE];
+    while (prompt(initial ? "Player name > " : "New player (Enter to cancel) > ", next)) {
+        if (!initial && !*next) return 0;
+        if (validName(next)) {
+            strcpy(name, next);
+            selectPlayer(name);
+            return 1;
         }
+        puts("Use 1-49 bytes with no leading or trailing spaces.");
     }
-    for (int i = 0; i < size; i++) {
-        if (!usedGuess[i]) {
-            for (int j = 0; j < size; j++) {
-                if (!usedSecret[j] && guess[i] == secret[j]) {
-                    result.nearHit++;
-                    usedSecret[j] = 1;
-                    break;
-                }
-            }
-        }
-    }
-    return result;
-}
-
-void saveGame(GameState game) {
-    FILE* f;
-    errno_t err = fopen_s(&f, "save_game.txt", "w");
-    if (err != 0 || f == NULL) {
-        printf("Error: Could not save game.\n");
-        return;
-    }
-
-    fprintf(f, "%d %d\n", game.difficulty, game.attempts);
-
-    for (int i = 0; i < game.difficulty; i++) {
-        fprintf(f, "%d ", game.secret[i]);
-    }
-    fprintf(f, "\n");
-
-    for (int i = 0; i < game.difficulty; i++) {
-        fprintf(f, "%d ", game.lastGuess[i]);
-    }
-    fprintf(f, "\n");
-
-    fprintf(f, "%d %d\n", game.lastResult.hit, game.lastResult.nearHit);
-
-    fclose(f);
-}
-
-int loadGame(GameState* game) {
-    FILE* f;
-    errno_t err = fopen_s(&f, "save_game.txt", "r");
-    if (err != 0 || f == NULL) {
-        printf("No saved game found.\n");
-        return 0;
-    }
-
-    if (fscanf_s(f, "%d %d", &game->difficulty, &game->attempts) != 2) {
-        fclose(f);
-        printf("Corrupted save file.\n");
-        return 0;
-    }
-
-    for (int i = 0; i < game->difficulty; i++) {
-        fscanf_s(f, "%d", &game->secret[i]);
-    }
-
-    for (int i = 0; i < game->difficulty; i++) {
-        fscanf_s(f, "%d", &game->lastGuess[i]);
-    }
-
-    fscanf_s(f, "%d %d", &game->lastResult.hit, &game->lastResult.nearHit);
-
-    fclose(f);
-    return 1;
-}
-
-void saveHighScore(int level, const char* name, int attempts) {
-    FILE* f;
-    errno_t err = fopen_s(&f, "highscores.txt", "a");
-    if (err != 0 || f == NULL) {
-        printf("Error: Could not save high score.\n");
-        return;
-    }
-
-    fprintf(f, "%d %s %d\n", level, name, attempts);
-    fclose(f);
-}
-
-void showHighScores() {
-    FILE* f;
-    errno_t err = fopen_s(&f, "highscores.txt", "r");
-    if (err != 0 || f == NULL) {
-        printf("No high scores available.\n");
-        return;
-    }
-
-    printf("\n========================\n");
-    printf("     HIGH SCORES MENU\n");
-    printf("========================\n");
-
-    typedef struct {
-        int level;
-        char name[MAX_NAME_LEN];
-        int attempts;
-    } Entry;
-
-    Entry entries[100];
-    int count = 0;
-    char line[200];
-
-    while (fgets(line, sizeof(line), f)) {
-        int diff, attempts;
-        char name[MAX_NAME_LEN];
-        if (sscanf_s(line, "%d %s %d", &diff, name, (unsigned)_countof(name), &attempts) == 3) {
-            entries[count].level = diff;
-            entries[count].attempts = attempts;
-            strcpy_s(entries[count].name, MAX_NAME_LEN, name);
-            count++;
-        }
-    }
-    fclose(f);
-
-    const char* places[] = { "first", "second", "third", "fourth", "fifth" };
-
-    for (int level = 1; level <= 3; level++) {
-        printf("\nLevel %d:\n", level);
-
-        Entry filtered[100];
-        int filteredCount = 0;
-        for (int i = 0; i < count; i++) {
-            if (entries[i].level == level) {
-                filtered[filteredCount++] = entries[i];
-            }
-        }
-
-        for (int i = 0; i < filteredCount - 1; i++) {
-            for (int j = i + 1; j < filteredCount; j++) {
-                if (filtered[j].attempts < filtered[i].attempts) {
-                    Entry temp = filtered[i];
-                    filtered[i] = filtered[j];
-                    filtered[j] = temp;
-                }
-            }
-        }
-
-        if (filteredCount == 0) {
-            printf("No high scores yet for this level.\n");
-        }
-        else {
-            int top = (filteredCount < 5) ? filteredCount : 5;
-            for (int i = 0; i < top; i++) {
-                printf("%d. The %s high score is: by the player %s with %d attempts\n",
-                    i + 1, places[i], filtered[i].name, filtered[i].attempts);
-            }
-        }
-    }
-
-    printf("\n========================\n");
-}
-
-void playGame(GameState* game, const char* playerName, int level) {
-    int guess[MAX_DIGITS];
-    Result result;
-    int size = game->difficulty;
-
-    printf("Game started! Good luck, %s.\n", playerName);
-
-    do {
-        getUserGuess(guess, size);
-        result = checkGuess(game->secret, guess, size);
-        game->attempts++;
-
-        for (int i = 0; i < size; i++) {
-            game->lastGuess[i] = guess[i];
-        }
-        game->lastResult = result;
-
-        printf("Attempt #%d: Hit = %d, Near Hit = %d\n", game->attempts, result.hit, result.nearHit);
-        saveGame(*game);
-    } while (result.hit < size);
-
-    printf("Congratulations %s! You cracked it in %d attempts!\n", playerName, game->attempts);
-    remove("save_game.txt");
-    saveHighScore(level, playerName, game->attempts);
-}
-
-int main() {
-    srand((unsigned int)time(NULL));
-    printf("====================================\n");
-    printf("       WELCOME TO CODE BREAKER      \n");
-    printf("====================================\n");
-    printf("Press ENTER to start the game...\n");
-    getchar();
-
-    int choice;
-    GameState game;
-    char playerName[MAX_NAME_LEN];
-
-    printf("Enter your name: ");
-    fgets(playerName, sizeof(playerName), stdin);
-    playerName[strcspn(playerName, "\n")] = 0;
-
-    do {
-        printf("\n-- CODE BREAKER MENU --\n");
-        printf("1. New Game\n");
-        printf("2. Load Saved Game\n");
-        printf("3. High Scores\n");
-        printf("4. Reset High Scores\n");
-        printf("5. Exit\n");
-        printf("Choose: ");
-        scanf_s("%d", &choice);
-        clearInput();
-
-        if (choice == 1) {
-            int level = selectDifficulty();
-            game.difficulty = level + 2;
-            game.attempts = 0;
-            generateSecret(game.secret, game.difficulty);
-            playGame(&game, playerName, level);
-        }
-        else if (choice == 2) {
-            if (loadGame(&game)) {
-                printf("Game loaded successfully.\n");
-                printf("Last guess was: ");
-                for (int i = 0; i < game.difficulty; i++) {
-                    printf("%d", game.lastGuess[i]);
-                }
-                printf(" -> Hit = %d, Near Hit = %d\n", game.lastResult.hit, game.lastResult.nearHit);
-                playGame(&game, playerName, game.difficulty - 2);
-            }
-            else {
-                printf("No saved game found.\n");
-            }
-        }
-        else if (choice == 3) {
-            showHighScores();
-        }
-        else if (choice == 4) {
-            if (remove("highscores.txt") == 0)
-                printf("High scores have been reset.\n");
-            else
-                printf("Error: Could not reset high scores.\n");
-        }
-
-    } while (choice != 5);
-
-    printf("Goodbye %s!\n", playerName);
     return 0;
+}
+
+int main(void) {
+    loadDisplay(&colors, &motion);
+    configureDisplay(colors, motion);
+    srand((unsigned)time(NULL));
+    tone(CYAN);
+    animate("+--------------------------------------+\n"
+         "|   [0] [1] [2]    C O D E             |\n"
+         "|                  B R E A K E R       |\n"
+         "+--------------------------------------+");
+    tone(NORMAL);
+    char name[LINE];
+    if (!switchPlayer(name, 1)) return 0;
+    for (;;) {
+        tone(CYAN);
+        printf("\n  CODE BREAKER   /   %s\n", name);
+        puts("  -----------------------------------------------");
+        tone(NORMAL);
+        switch (menu("  PLAY                       PLAYER\n"
+                     "  1  Classic                 0  My profile\n"
+                     "  2  Resume                  h  Match history\n"
+                     "  7  Challenge (10 guesses)  p  Switch player\n"
+                     "  8  Two players             3  High scores\n"
+                     "  9  Computer guesses        4  Reset scores\n"
+                     "  -----------------------------------------------\n"
+                     "  6  Rules       s  Display settings      5  Exit", '9')) {
+        case 11: switchPlayer(name, 0); break;
+        case 12: settings(); break;
+        case 1: newGame(name, 0); break;
+        case 2: resume(name); break;
+        case 3: showScores(); break;
+        case 4:
+            if (confirm("Delete all leaderboard scores? Profiles stay. [y/N] ")) {
+                resetScores();
+            }
+            break;
+        case 6: rules(); break;
+        case 7: newGame(name, 10); break;
+        case 8: duel(name); break;
+        case 9: computer(); break;
+        case 10: profile(name, 1); break;
+        case 0: profile(name, 0); break;
+        default: puts("Goodbye!"); return 0;
+        }
+    }
 }

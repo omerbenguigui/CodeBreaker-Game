@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" id="terminal" baseProfile="full" viewBox="0 0 576 410" width="576" version="1.1">
+    <defs>
+        <termtosvg:template_settings xmlns:termtosvg="https://github.com/nbedos/termtosvg">
+            <termtosvg:screen_geometry columns="72" rows="24"/>
+            <termtosvg:animation type="css"/>
+        </termtosvg:template_settings>
+        <style type="text/css" id="generated-style"><![CDATA[#screen {
+                font-family: 'DejaVu Sans Mono', monospace;
+                font-style: normal;
+                font-size: 14px;
+            }
+
+        text {
+            dominant-baseline: text-before-edge;
+            white-space: pre;
+        }
+    ]]></style>
+        <style type="text/css" id="user-style">
+            /* The colors defined below are the default 16 colors used for rendering text of the terminal. Adjust
+               them as needed.
+               PowerShell colors based on https://en.wikipedia.org/wiki/ANSI_escape_code#Colors */
+            .foreground {fill: #cccccc;}
+            .background {fill: #0c0c0c;}
+            .color0 {fill: #0c0c0c;}
+            .color1 {fill: #c50f1f;}
+            .color2 {fill: #13a10e;}
+            .color3 {fill: #c19c00;}
+            .color4 {fill: #0037da;}
+            .color5 {fill: #881798;}
+            .color6 {fill: #3a96dd;}
+            .color7 {fill: #cccccc;}
+            .color8 {fill: #767676;}
+            .color9 {fill: #e74856;}
+            .color10 {fill: #16c60c;}
+            .color11 {fill: #f9f1a5;}
+            .color12 {fill: #3b78ff;}
+            .color13 {fill: #b4009e;}
+            .color14 {fill: #61d6d6;}
+            .color15 {fill: #f2f2f2;}
+        </style>
+    </defs>
+    <svg id="screen" width="576" height="408" viewBox="0 0 576 408" preserveAspectRatio="xMidYMin slice">
+    <rect class="background" height="100%" width="100%" x="0" y="0"/><defs><g id="g1"><text x="0" textLength="328" class="foreground">CHALLENGE  /  Expert  /  6 digits  /  Ada</text></g><g id="g2"><text x="0" textLength="304" class="foreground">h = history    ? = rules    q = return</text></g><g id="g3"><text x="0" textLength="528" class="foreground">i = reveal next digit (+2 score)    Lower scores win. Autosave on.</text></g><g id="g4"><text x="0" textLength="344" class="foreground">10 guesses left  |  0:00  |  Guess &gt; 012345</text></g><g id="g5"><text x="0" textLength="304" class="foreground">  #1  012345  | Hits: 0   Near Hits: 3</text></g><g id="g6"><text x="0" textLength="336" class="foreground">9 guesses left  |  0:00  |  Guess &gt; 907123</text></g><g id="g7"><text x="0" textLength="304" class="foreground">  #2  907123  | Hits: 3   Near Hits: 2</text></g><g id="g8"><text x="0" textLength="296" class="foreground">8 guesses left  |  0:00  |  Guess &gt; h</text></g><g id="g9"><text x="0" textLength="200" class="foreground">  TRY CODE     | FEEDBACK</text></g><g id="g10"><text x="0" textLength="336" class="foreground">8 guesses left  |  0:00  |  Guess &gt; 908172</text></g><g id="g11"><text x="0" textLength="304" class="foreground">  #3  908172  | Hits: 6   Near Hits: 0</text></g><g id="g12"><text x="0" textLength="352" class="foreground">  +----------------------------------------+</text></g><g id="g13"><text x="0" textLength="352" class="foreground">  |           CODE CRACKED!                |</text></g><g id="g14"><text x="0" textLength="240" class="foreground">  Ada  /  Expert  /  Challenge</text></g><g id="g15"><text x="0" textLength="312" class="foreground">  Solved 908172 in 3 attempts. Score: 3</text></g><g id="g16"><text x="0" textLength="240" class="foreground">  Time: 00:00    Hints: 0 (+0)</text></g><g id="g17"><text x="0" textLength="248" class="foreground">  Personal best: 3  NEW RECORD!</text></g><g id="g18"><text x="0" textLength="168" class="foreground">  Challenge streak: 1</text></g><g id="g19"><text x="0" textLength="144" class="foreground">Play again? [y/N] </text><text x="144" textLength="8" class="background"> </text></g></defs><g><use xlink:href="#g1" y="0"/><use xlink:href="#g2" y="17"/><use xlink:href="#g3" y="34"/><use xlink:href="#g4" y="51"/><use xlink:href="#g5" y="68"/><use xlink:href="#g6" y="85"/><use xlink:href="#g7" y="102"/><use xlink:href="#g8" y="119"/><use xlink:href="#g9" y="136"/><use xlink:href="#g5" y="153"/><use xlink:href="#g7" y="170"/><use xlink:href="#g10" y="187"/><use xlink:href="#g11" y="204"/><use xlink:href="#g12" y="238"/><use xlink:href="#g13" y="255"/><use xlink:href="#g12" y="272"/><use xlink:href="#g14" y="289"/><use xlink:href="#g15" y="306"/><use xlink:href="#g16" y="323"/><use xlink:href="#g17" y="340"/><use xlink:href="#g18" y="357"/><use xlink:href="#g12" y="374"/><rect x="144" y="391" width="8" height="17" class="foreground"/><use xlink:href="#g19" y="391"/></g></svg>
+</svg>
