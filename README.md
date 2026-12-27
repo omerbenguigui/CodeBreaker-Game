@@ -12,7 +12,7 @@ Code Breaker is a Bulls and Cows game written in C11. Crack a code in ten guesse
 
 [![Preview of an Expert Challenge in Code Breaker](docs/walkthrough.gif)](https://raw.githubusercontent.com/omerbenguigui/CodeBreaker-Game/main/docs/walkthrough.mp4)
 
-**[Watch with sound · 1:42](https://raw.githubusercontent.com/omerbenguigui/CodeBreaker-Game/main/docs/walkthrough.mp4)** · [MP4 file](docs/walkthrough.mp4) · [Still preview](docs/walkthrough.png)
+**[Watch with sound · 1:42](https://raw.githubusercontent.com/omerbenguigui/CodeBreaker-Game/main/docs/walkthrough.mp4)** · [MP4 file](docs/walkthrough.mp4) · [Still preview](docs/walkthrough.png) · [Hebrew subtitles](docs/walkthrough.he.srt)
 
 Follow Nova through a saved Expert challenge at **0:17**, check the new personal record at **0:46**, then watch the computer narrow 5,040 possible codes to one at **0:59**. The video uses recorded terminal output with edited timing, explanatory captions and an original synthwave soundtrack. The game itself stays silent.
 
