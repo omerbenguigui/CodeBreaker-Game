@@ -1,6 +1,6 @@
 # Code Breaker 2.2
 
-[Portfolio](https://omer-benguigui.impressiveoak17.chatgpt.site/#codebreaker) · [עברית](https://omer-benguigui.impressiveoak17.chatgpt.site/he.html#codebreaker) · [Video with captions](https://omer-benguigui.impressiveoak17.chatgpt.site/?tour=codebreaker#codebreaker) · [LinkedIn](https://www.linkedin.com/in/omer-benguigui-04296835a/)
+[Portfolio](https://omer-benguigui.impressiveoak17.chatgpt.site/#codebreaker) · [עברית](https://omer-benguigui.impressiveoak17.chatgpt.site/he.html#codebreaker) · [Full video · 1:42](https://omer-benguigui.impressiveoak17.chatgpt.site/codebreaker.html) · [Direct MP4](https://raw.githubusercontent.com/omerbenguigui/CodeBreaker-Game/main/docs/walkthrough.mp4) · [LinkedIn](https://www.linkedin.com/in/omer-benguigui-04296835a/)
 
 **C11 · WebAssembly · MSVC · GCC · GitHub Actions** &nbsp; [![Build and tests](https://github.com/omerbenguigui/CodeBreaker-Game/actions/workflows/test.yml/badge.svg)](https://github.com/omerbenguigui/CodeBreaker-Game/actions/workflows/test.yml)
 
@@ -16,9 +16,9 @@ Code Breaker is a Bulls and Cows game written in C11. Crack a code in ten guesse
 
 ## Gameplay
 
-[![Preview of an Expert Challenge in Code Breaker](docs/walkthrough.gif)](https://raw.githubusercontent.com/omerbenguigui/CodeBreaker-Game/main/docs/walkthrough.mp4)
+[![Full Code Breaker tour · 1:42](https://raw.githubusercontent.com/omerbenguigui/omerbenguigui/main/previews/CodeBreaker-Game.png?v=full102)](https://omer-benguigui.impressiveoak17.chatgpt.site/codebreaker.html)
 
-**[Watch with sound · 1:42](https://raw.githubusercontent.com/omerbenguigui/CodeBreaker-Game/main/docs/walkthrough.mp4)** · [MP4 file](docs/walkthrough.mp4) · [Still preview](docs/walkthrough.png) · [Hebrew subtitles](docs/walkthrough.he.srt)
+**[Watch with sound · 1:42](https://omer-benguigui.impressiveoak17.chatgpt.site/codebreaker.html)** · [MP4 file](docs/walkthrough.mp4) · [Still preview](docs/walkthrough.png) · [Hebrew subtitles](docs/walkthrough.he.srt)
 
 Follow Nova through a saved Expert challenge at **0:17**, check the new personal record at **0:46**, then watch the computer narrow 5,040 possible codes to one at **0:59**. The video uses recorded terminal output with edited timing, explanatory captions and an original synthwave soundtrack. The console stays silent. The browser includes optional sound effects.
 
