@@ -1,5 +1,7 @@
 # Code Breaker 2.2
 
+[Portfolio](https://omer-benguigui.impressiveoak17.chatgpt.site/#codebreaker) · [עברית](https://omer-benguigui.impressiveoak17.chatgpt.site/he.html#codebreaker) · [Video with captions](https://omer-benguigui.impressiveoak17.chatgpt.site/?tour=codebreaker#codebreaker) · [LinkedIn](https://www.linkedin.com/in/omer-benguigui-04296835a/)
+
 **C11 · WebAssembly · MSVC · GCC · GitHub Actions** &nbsp; [![Build and tests](https://github.com/omerbenguigui/CodeBreaker-Game/actions/workflows/test.yml/badge.svg)](https://github.com/omerbenguigui/CodeBreaker-Game/actions/workflows/test.yml)
 
 **[Play now](https://omer-benguigui.impressiveoak17.chatgpt.site/play/index.html)** · [עברית](https://omer-benguigui.impressiveoak17.chatgpt.site/play/index.html?lang=he) · [Browser setup and cross-device saves](web/)
