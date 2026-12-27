@@ -6,6 +6,8 @@
 
 **[Play now](https://omer-benguigui.impressiveoak17.chatgpt.site/play/index.html)** · [עברית](https://omer-benguigui.impressiveoak17.chatgpt.site/play/index.html?lang=he) · [Browser setup and cross-device saves](web/)
 
+**On mobile and desktop**, play as a guest or sign in to share solo saves between Windows and the WebAssembly edition. Review match history, personal bests, achievements and Challenge win streaks. The browser offers English and Hebrew, light and dark themes and optional sound effects.
+
 ## About
 
 Code Breaker is a Bulls and Cows game written in C11. Crack a code in ten guesses, play a friend on the same keyboard or challenge the computer to solve your secret. Play offline or use a Supabase account to resume solo rounds on another computer or phone.
