@@ -1,5 +1,10 @@
 # Code Breaker release history
 
+## Browser edition
+
+- Added four touch-friendly modes in English and Hebrew using the C engine compiled to WebAssembly.
+- Reused the desktop account service, V2 saves and results journal for cross-device play.
+
 ## 2.2
 
 - Added optional online accounts with case-insensitive usernames and cross-device solo saves, history and personal records.

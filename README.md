@@ -1,10 +1,12 @@
 # Code Breaker 2.2
 
-**C11 · MSVC · GCC · GitHub Actions** &nbsp; [![Build and tests](https://github.com/omerbenguigui/CodeBreaker-Game/actions/workflows/test.yml/badge.svg)](https://github.com/omerbenguigui/CodeBreaker-Game/actions/workflows/test.yml)
+**C11 · WebAssembly · MSVC · GCC · GitHub Actions** &nbsp; [![Build and tests](https://github.com/omerbenguigui/CodeBreaker-Game/actions/workflows/test.yml/badge.svg)](https://github.com/omerbenguigui/CodeBreaker-Game/actions/workflows/test.yml)
+
+**[Play now](https://omer-benguigui.impressiveoak17.chatgpt.site/play/index.html)** · [עברית](https://omer-benguigui.impressiveoak17.chatgpt.site/play/index.html?lang=he) · [Browser setup and cross-device saves](web/)
 
 ## About
 
-Code Breaker is a Bulls and Cows game written in C11. Crack a code in ten guesses, play a friend on the same keyboard or challenge the computer to solve your secret. Play offline or use a Supabase account to resume solo rounds on another computer.
+Code Breaker is a Bulls and Cows game written in C11. Crack a code in ten guesses, play a friend on the same keyboard or challenge the computer to solve your secret. Play offline or use a Supabase account to resume solo rounds on another computer or phone.
 
 **[Play on Windows x64](https://github.com/omerbenguigui/CodeBreaker-Game/releases/download/v2.2.0/CodeBreaker-2.2.0-win64.exe)** · **[Visual Studio source ZIP](https://github.com/omerbenguigui/CodeBreaker-Game/archive/refs/heads/main.zip)** · [Release notes](docs/release-notes-2.2.0.md) · [Solver design](docs/architecture.md) · [Changelog](CHANGELOG.md)
 
@@ -14,7 +16,7 @@ Code Breaker is a Bulls and Cows game written in C11. Crack a code in ten guesse
 
 **[Watch with sound · 1:42](https://raw.githubusercontent.com/omerbenguigui/CodeBreaker-Game/main/docs/walkthrough.mp4)** · [MP4 file](docs/walkthrough.mp4) · [Still preview](docs/walkthrough.png) · [Hebrew subtitles](docs/walkthrough.he.srt)
 
-Follow Nova through a saved Expert challenge at **0:17**, check the new personal record at **0:46**, then watch the computer narrow 5,040 possible codes to one at **0:59**. The video uses recorded terminal output with edited timing, explanatory captions and an original synthwave soundtrack. The game itself stays silent.
+Follow Nova through a saved Expert challenge at **0:17**, check the new personal record at **0:46**, then watch the computer narrow 5,040 possible codes to one at **0:59**. The video uses recorded terminal output with edited timing, explanatory captions and an original synthwave soundtrack. The console stays silent. The browser includes optional sound effects.
 
 ## Play your first round
 
