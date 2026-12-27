@@ -12,7 +12,7 @@ Code Breaker is a Bulls and Cows game written in C11. Crack a code in ten guesse
 
 [![Preview of an Expert Challenge in Code Breaker](docs/walkthrough.gif)](https://raw.githubusercontent.com/omerbenguigui/CodeBreaker-Game/main/docs/walkthrough.mp4)
 
-**[Watch with sound · 1:30](https://raw.githubusercontent.com/omerbenguigui/CodeBreaker-Game/main/docs/walkthrough.mp4)** · [MP4 file](docs/walkthrough.mp4) · [Still preview](docs/walkthrough.png)
+**[Watch with sound · 1:42](https://raw.githubusercontent.com/omerbenguigui/CodeBreaker-Game/main/docs/walkthrough.mp4)** · [MP4 file](docs/walkthrough.mp4) · [Still preview](docs/walkthrough.png)
 
 Follow Nova through a saved Expert challenge at **0:17**, check the new personal record at **0:46**, then watch the computer narrow 5,040 possible codes to one at **0:59**. The video uses recorded terminal output with edited timing, explanatory captions and an original synthwave soundtrack. The game itself stays silent.
 
@@ -117,6 +117,10 @@ The tests check the full code lists and play 32 evenly spaced solutions per leve
 | Medium | 5.50 | 5.28 |
 | Hard | 5.88 | 5.84 |
 | Expert | 6.62 | 6.28 |
+
+![First remaining code compared with sampled solver](docs/review.png)
+
+On this 32-secret sample per level, the largest gain was on Expert (0.34 fewer guesses per game). The two strategies were closest on Hard (0.04). These results describe the selected secrets only.
 
 ## Windows releases
 
