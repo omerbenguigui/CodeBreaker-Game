@@ -227,7 +227,7 @@ label {
 }
 @media (max-height: 760px) {
   main {
-    margin: 0;
+    margin: 0 auto;
   }
   header {
     padding: 6px 0;
@@ -247,4 +247,55 @@ label {
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* Keep the board and navigation on the same axis, including short windows. */
+@media (min-width: 700px) {
+  body {
+    padding: 0 clamp(24px, 6vw, 140px) 18px;
+    display: flex;
+    flex-direction: column;
+  }
+  header, main {
+    width: 100%;
+    max-width: none;
+  }
+  header {
+    margin: 0 auto;
+    border-bottom: 1px solid var(--edge);
+  }
+  main {
+    margin: auto;
+    padding-block: clamp(8px, 2vh, 32px);
+    font-size: clamp(16px, 1.2vw, 22px);
+  }
+  .brand { font-size: clamp(26px, 3vw, 48px); }
+  .brand i { font-size: 1.35em; }
+  #status { font-size: 1em; }
+  #view {
+    margin-inline: auto;
+    max-width: 76rem;
+    gap: clamp(8px, 1.5vh, 20px);
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #view:has([data-do="m0"]), #view:has([data-do="l3"]) {
+    max-width: none;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(12px, 1.5vw, 32px);
+  }
+  #view > * { grid-column: 1 / -1; }
+  #view > .row:has([data-do="m2"]) { display: contents; }
+  #view :is([data-do="m0"], [data-do="m1"], [data-do="m2"], [data-do="m3"],
+            [data-do="l3"], [data-do="l4"], [data-do="l5"], [data-do="l6"]) {
+    grid-column: auto;
+    min-height: clamp(60px, 13vh, 165px);
+    font-size: 1.25em;
+  }
+  #view button { min-height: clamp(48px, 7vh, 90px); }
+  #view .slots span { max-width: clamp(50px, 8vh, 110px); }
+  #view .hero span { max-width: clamp(66px, 11vh, 150px); }
+  #view:has(form) { max-width: 40rem; }
+  #view .list:empty { display: none; }
+  #view .row { gap: inherit; }
+  #error:empty { display: none; }
 }
