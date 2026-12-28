@@ -1,10 +1,10 @@
 # Code Breaker 2.2
 
-[Portfolio](https://omer-benguigui.impressiveoak17.chatgpt.site/#codebreaker) · [עברית](https://omer-benguigui.impressiveoak17.chatgpt.site/he.html#codebreaker) · [Full video · 1:42](https://omer-benguigui.impressiveoak17.chatgpt.site/codebreaker.html) · [Direct MP4](https://raw.githubusercontent.com/omerbenguigui/CodeBreaker-Game/main/docs/walkthrough.mp4) · [LinkedIn](https://www.linkedin.com/in/omer-benguigui-04296835a/)
+[Portfolio](https://omerbenguigui.github.io/portfolio/#codebreaker) · [עברית](https://omerbenguigui.github.io/portfolio/he.html#codebreaker) · [Full video · 1:42](https://omerbenguigui.github.io/portfolio/codebreaker.html) · [Direct MP4](https://raw.githubusercontent.com/omerbenguigui/CodeBreaker-Game/main/docs/walkthrough.mp4) · [LinkedIn](https://www.linkedin.com/in/omer-benguigui-04296835a/)
 
 **C11 · WebAssembly · MSVC · GCC · GitHub Actions** &nbsp; [![Build and tests](https://github.com/omerbenguigui/CodeBreaker-Game/actions/workflows/test.yml/badge.svg)](https://github.com/omerbenguigui/CodeBreaker-Game/actions/workflows/test.yml)
 
-**[Play now](https://omer-benguigui.impressiveoak17.chatgpt.site/play/index.html)** · [עברית](https://omer-benguigui.impressiveoak17.chatgpt.site/play/index.html?lang=he) · [Browser setup and cross-device saves](web/)
+**[Play now](https://omerbenguigui.github.io/portfolio/play/index.html)** · [עברית](https://omerbenguigui.github.io/portfolio/play/index.html?lang=he) · [Browser setup and cross-device saves](web/)
 
 **On mobile and desktop**, play as a guest or sign in to share solo saves between Windows and the WebAssembly edition. Review match history, personal bests, achievements and Challenge win streaks. The browser offers English and Hebrew, light and dark themes and optional sound effects.
 
@@ -16,9 +16,9 @@ Code Breaker is a Bulls and Cows game written in C11. Crack a code in ten guesse
 
 ## Gameplay
 
-[![Full Code Breaker tour · 1:42](https://raw.githubusercontent.com/omerbenguigui/omerbenguigui/main/previews/CodeBreaker-Game.png?v=full102)](https://omer-benguigui.impressiveoak17.chatgpt.site/codebreaker.html)
+[![Full Code Breaker tour · 1:42](https://raw.githubusercontent.com/omerbenguigui/omerbenguigui/main/previews/CodeBreaker-Game.png?v=full102)](https://omerbenguigui.github.io/portfolio/codebreaker.html)
 
-**[Watch with sound · 1:42](https://omer-benguigui.impressiveoak17.chatgpt.site/codebreaker.html)** · [MP4 file](docs/walkthrough.mp4) · [Still preview](docs/walkthrough.png) · [Hebrew subtitles](docs/walkthrough.he.srt)
+**[Watch with sound · 1:42](https://omerbenguigui.github.io/portfolio/codebreaker.html)** · [MP4 file](docs/walkthrough.mp4) · [Still preview](docs/walkthrough.png) · [Hebrew subtitles](docs/walkthrough.he.srt)
 
 Follow Nova through a saved Expert challenge at **0:17**, check the new personal record at **0:46**, then watch the computer narrow 5,040 possible codes to one at **0:59**. The video uses recorded terminal output with edited timing, explanatory captions and an original synthwave soundtrack. The console stays silent. The browser includes optional sound effects.
 

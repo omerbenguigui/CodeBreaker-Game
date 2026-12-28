@@ -1,6 +1,6 @@
 # Code Breaker on mobile and desktop
 
-[Play in English](https://omer-benguigui.impressiveoak17.chatgpt.site/play/index.html) · [עברית](https://omer-benguigui.impressiveoak17.chatgpt.site/play/index.html?lang=he)
+[Play in English](https://omerbenguigui.github.io/portfolio/play/index.html) · [עברית](https://omerbenguigui.github.io/portfolio/play/index.html?lang=he)
 
 Serve this directory with `python -m http.server 8000 --bind 127.0.0.1` and open http://127.0.0.1:8000/play/index.html. The portfolio supplies the parent link. Deploy the play folder at /play on HTTPS. Run `node web/test.mjs` from the repository root to test the engine and save format. Rebuild with Zig 0.13 using `sh web/build.sh`. This compiles game.c and the numeric bridge in engine.c. Browser randomness for solo codes comes from Web Crypto. Only the Supabase publishable key belongs in config.js.
 
