@@ -1,6 +1,6 @@
 # Code Breaker 2.2
 
-[Portfolio](https://omerbenguigui.github.io/portfolio/#codebreaker) · [עברית](https://omerbenguigui.github.io/portfolio/he.html#codebreaker) · [Full video · 1:42](https://omerbenguigui.github.io/portfolio/codebreaker.html) · [Direct MP4](https://raw.githubusercontent.com/omerbenguigui/CodeBreaker-Game/main/docs/walkthrough.mp4) · [LinkedIn](https://www.linkedin.com/in/omer-benguigui-04296835a/)
+[Portfolio](https://omerbenguigui.github.io/portfolio/#codebreaker) · [עברית](https://omerbenguigui.github.io/portfolio/he.html#codebreaker) · [Full video · 4:00](https://omerbenguigui.github.io/portfolio/codebreaker.html) · [Direct MP4](https://raw.githubusercontent.com/omerbenguigui/CodeBreaker-Game/main/docs/walkthrough.mp4) · [LinkedIn](https://www.linkedin.com/in/omer-benguigui-04296835a/)
 
 **C11 · WebAssembly · MSVC · GCC · GitHub Actions** &nbsp; [![Build and tests](https://github.com/omerbenguigui/CodeBreaker-Game/actions/workflows/test.yml/badge.svg)](https://github.com/omerbenguigui/CodeBreaker-Game/actions/workflows/test.yml)
 
@@ -16,11 +16,20 @@ Code Breaker is a Bulls and Cows game written in C11. Crack a code in ten guesse
 
 ## Gameplay
 
-[![Full Code Breaker tour · 1:42](https://raw.githubusercontent.com/omerbenguigui/omerbenguigui/main/previews/CodeBreaker-Game.png?v=full102)](https://omerbenguigui.github.io/portfolio/codebreaker.html)
+[![Full Code Breaker tour · 4:00](https://raw.githubusercontent.com/omerbenguigui/omerbenguigui/main/previews/CodeBreaker-Game.png?v=full240)](https://omerbenguigui.github.io/portfolio/codebreaker.html)
 
-**[Watch with sound · 1:42](https://omerbenguigui.github.io/portfolio/codebreaker.html)** · [MP4 file](docs/walkthrough.mp4) · [Still preview](docs/walkthrough.png) · [Hebrew subtitles](docs/walkthrough.he.srt)
+**[Watch with sound · 4:00](https://omerbenguigui.github.io/portfolio/codebreaker.html)** · [MP4 file](docs/walkthrough.mp4) · [Still preview](docs/walkthrough.png) · [Hebrew subtitles](docs/walkthrough.he.srt)
 
-Follow Nova through a saved Expert challenge at **0:17**, check the new personal record at **0:46**, then watch the computer narrow 5,040 possible codes to one at **0:59**. The video uses recorded terminal output with edited timing, explanatory captions and an original synthwave soundtrack. The console stays silent. The browser includes optional sound effects.
+| Time | Walkthrough |
+| --- | --- |
+| 0:00 | Resume Nova’s Expert challenge in the console |
+| 0:59 | Narrow 5,040 possible codes to one |
+| 1:42 | Play a two-player round in the WebAssembly edition |
+| 2:30 | Resume a native C save in the desktop browser |
+| 3:06 | Continue an Expert challenge in a separate mobile browser session |
+| 3:36 | Check history, achievements, language and sound |
+
+The tour combines recorded console output and browser captures with edited timing, English explanations, Hebrew subtitles and original music. The account test uses the project’s SQL on a temporary local database and a simulated phone viewport. The native client reads the updated result and hint back from that database.
 
 ## Play your first round
 
