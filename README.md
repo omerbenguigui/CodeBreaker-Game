@@ -16,7 +16,7 @@ Code Breaker is a Bulls and Cows game written in C11. Crack a code in ten guesse
 
 ## Gameplay
 
-[![Full Code Breaker tour · 4:00](https://raw.githubusercontent.com/omerbenguigui/omerbenguigui/main/previews/CodeBreaker-Game.png?v=full240)](https://omerbenguigui.github.io/portfolio/codebreaker.html)
+[![Full Code Breaker tour · 4:00](https://raw.githubusercontent.com/omerbenguigui/omerbenguigui/main/previews/CodeBreaker-4min-877a2482.png)](https://omerbenguigui.github.io/portfolio/codebreaker.html)
 
 **[Watch with sound · 4:00](https://omerbenguigui.github.io/portfolio/codebreaker.html)** · [MP4 file](docs/walkthrough.mp4) · [Still preview](docs/walkthrough.png) · [Hebrew subtitles](docs/walkthrough.he.srt)
 
