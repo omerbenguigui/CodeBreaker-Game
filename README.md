@@ -1,6 +1,6 @@
 # Code Breaker 2.3
 
-[Portfolio](https://omerbenguigui.github.io/portfolio/#codebreaker) · [עברית](https://omerbenguigui.github.io/portfolio/he.html#codebreaker) · [Full video · 4:00](https://omerbenguigui.github.io/portfolio/codebreaker.html) · [Direct MP4](https://raw.githubusercontent.com/omerbenguigui/CodeBreaker-Game/main/docs/walkthrough.mp4) · [LinkedIn](https://www.linkedin.com/in/omer-benguigui-04296835a/)
+[Portfolio](https://omerbenguigui.github.io/portfolio/#codebreaker) · [עברית](https://omerbenguigui.github.io/portfolio/he.html#codebreaker) · [Full video · 4:00](https://omerbenguigui.github.io/portfolio/codebreaker.html) · [Direct MP4](https://raw.githubusercontent.com/omerbenguigui/CodeBreaker-Game/main/docs/walkthrough.mp4) · [LinkedIn](https://www.linkedin.com/in/omer-benguigui/)
 
 **C11 · WebAssembly · MSVC · GCC · GitHub Actions** &nbsp; [![Build and tests](https://github.com/omerbenguigui/CodeBreaker-Game/actions/workflows/test.yml/badge.svg)](https://github.com/omerbenguigui/CodeBreaker-Game/actions/workflows/test.yml)
 
