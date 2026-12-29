@@ -12,7 +12,7 @@
 
 Code Breaker is a Bulls and Cows game written in C11. Crack a code in ten guesses, play a friend on the same keyboard or challenge the computer to solve your secret. Play offline or use a Supabase account to resume solo rounds on another computer or phone.
 
-**[Play on Windows x64](https://github.com/omerbenguigui/CodeBreaker-Game/releases/download/v2.2.0/CodeBreaker-2.2.0-win64.exe)** · **[Visual Studio source ZIP](https://github.com/omerbenguigui/CodeBreaker-Game/archive/refs/heads/main.zip)** · [Release notes](CHANGELOG.md) · [Solver design](docs/architecture.md) · [Changelog](CHANGELOG.md)
+**[Play on Windows x64](https://github.com/omerbenguigui/CodeBreaker-Game/releases/download/v2.3.0/CodeBreaker-2.3.0-win64.exe)** · **[Visual Studio source ZIP](https://github.com/omerbenguigui/CodeBreaker-Game/archive/refs/heads/main.zip)** · [Release notes](CHANGELOG.md) · [Solver design](docs/architecture.md) · [Changelog](CHANGELOG.md)
 
 ## Gameplay
 
