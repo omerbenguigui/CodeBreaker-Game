@@ -1,4 +1,4 @@
-# Code Breaker 2.2
+# Code Breaker 2.3
 
 [Portfolio](https://omerbenguigui.github.io/portfolio/#codebreaker) · [עברית](https://omerbenguigui.github.io/portfolio/he.html#codebreaker) · [Full video · 4:00](https://omerbenguigui.github.io/portfolio/codebreaker.html) · [Direct MP4](https://raw.githubusercontent.com/omerbenguigui/CodeBreaker-Game/main/docs/walkthrough.mp4) · [LinkedIn](https://www.linkedin.com/in/omer-benguigui-04296835a/)
 
@@ -12,7 +12,7 @@
 
 Code Breaker is a Bulls and Cows game written in C11. Crack a code in ten guesses, play a friend on the same keyboard or challenge the computer to solve your secret. Play offline or use a Supabase account to resume solo rounds on another computer or phone.
 
-**[Play on Windows x64](https://github.com/omerbenguigui/CodeBreaker-Game/releases/download/v2.2.0/CodeBreaker-2.2.0-win64.exe)** · **[Visual Studio source ZIP](https://github.com/omerbenguigui/CodeBreaker-Game/archive/refs/heads/main.zip)** · [Release notes](docs/release-notes-2.2.0.md) · [Solver design](docs/architecture.md) · [Changelog](CHANGELOG.md)
+**[Play on Windows x64](https://github.com/omerbenguigui/CodeBreaker-Game/releases/download/v2.2.0/CodeBreaker-2.2.0-win64.exe)** · **[Visual Studio source ZIP](https://github.com/omerbenguigui/CodeBreaker-Game/archive/refs/heads/main.zip)** · [Release notes](CHANGELOG.md) · [Solver design](docs/architecture.md) · [Changelog](CHANGELOG.md)
 
 ## Gameplay
 

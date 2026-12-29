@@ -1,6 +1,6 @@
 # Code Breaker release history
 
-## Browser edition
+## 2.3.0 — Browser edition
 
 - Added four touch-friendly modes in English and Hebrew using the C engine compiled to WebAssembly.
 - Reused the desktop account service, V2 saves and results journal for cross-device play.
